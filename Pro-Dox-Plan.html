@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pro-Dox Build Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#ffffff; --bg-alt:#f5f5f7; --fill:rgba(120,120,128,.12); --fill-2:rgba(120,120,128,.07);
+  --label:#1d1d1f; --label-2:#6e6e73; --label-3:#8e8e93;
+  --sep:rgba(60,60,67,.14); --sep-2:rgba(60,60,67,.28);
+  --accent:#0071e3; --link:#0066cc; --accent-soft:rgba(0,113,227,.10); --focus:rgba(0,113,227,.45);
+  --green:#248a3d; --green-soft:rgba(52,199,89,.15);
+  --orange:#b25000; --orange-soft:rgba(255,149,0,.16);
+  --red:#d70015; --red-soft:rgba(255,59,48,.12);
+  --purple:#8944ab; --purple-soft:rgba(175,82,222,.13);
+  --gray:#636366; --gray-soft:rgba(120,120,128,.14);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;
+  --font-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111113; --bg-alt:#1c1c1e; --fill:rgba(120,120,128,.24); --fill-2:rgba(120,120,128,.14);
+  --label:#f5f5f7; --label-2:#a1a1a6; --label-3:#7c7c80;
+  --sep:rgba(84,84,88,.5); --sep-2:rgba(110,110,115,.7);
+  --accent:#0a84ff; --link:#2997ff; --accent-soft:rgba(10,132,255,.18); --focus:rgba(10,132,255,.6);
+  --green:#30d158; --green-soft:rgba(48,209,88,.16); --orange:#ff9f0a; --orange-soft:rgba(255,159,10,.16);
+  --red:#ff453a; --red-soft:rgba(255,69,58,.16); --purple:#bf5af2; --purple-soft:rgba(191,90,242,.18);
+  --gray:#98989d; --gray-soft:rgba(152,152,157,.18);
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--label);font-family:var(--font);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+
+/* Layout: contents rail on the left, one reading column */
+.wrap{display:grid;grid-template-columns:210px minmax(0,1fr);gap:64px;max-width:1080px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:56px 0 32px}
+.toc p{margin:0 0 10px;font-size:12px;font-weight:600;color:var(--label-3);letter-spacing:.02em}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc li{margin:0}
+.toc a{display:block;padding:4px 0;font-size:14px;line-height:1.35;color:var(--label-2)}
+.toc a:hover{color:var(--label);text-decoration:none}
+.toc .sub a{padding-left:14px;font-size:13px}
+main{min-width:0;max-width:740px;padding:56px 0 120px}
+
+/* Type */
+.cover{padding-bottom:36px;border-bottom:1px solid var(--sep)}
+.cover h1{margin:0;font-family:var(--font-display);font-size:clamp(36px,6vw,52px);line-height:1.05;font-weight:700;letter-spacing:-.03em}
+.cover .lede{margin:16px 0 0;font-size:22px;line-height:1.45;color:var(--label-2)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:20px 0 0;font-size:13px;color:var(--label-2)}
+section{padding-top:64px}
+section+section.phase{padding-top:56px}
+.eyebrow{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--label-2)}
+h2{margin:0;font-family:var(--font-display);font-size:32px;line-height:1.15;font-weight:700;letter-spacing:-.022em;text-wrap:balance;scroll-margin-top:24px}
+.lede-s{margin:10px 0 0;font-size:19px;line-height:1.5;color:var(--label-2)}
+h3{margin:34px 0 10px;font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-.01em}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin:5px 0}
+li::marker{color:var(--label-3)}
+strong{font-weight:600}
+.small{font-size:14px;color:var(--label-2)}
+code{font-family:var(--mono);font-size:.86em;background:var(--fill-2);padding:.12em .38em;border-radius:5px}
+pre{margin:0 0 18px;padding:16px 18px;background:var(--bg-alt);border-radius:12px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.6}
+pre code{background:none;padding:0;font-size:inherit}
+.part{margin-top:80px;padding-top:28px;border-top:1px solid var(--sep);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--label-3)}
+
+/* Tables */
+.tw{overflow-x:auto;margin:0 0 22px;border:1px solid var(--sep);border-radius:12px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:15px;line-height:1.45}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--label-2);padding:10px 14px;background:var(--bg-alt);border-bottom:1px solid var(--sep);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--sep);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.id{font-family:var(--mono);font-size:13px;white-space:nowrap;color:var(--label-2)}
+td.nw{white-space:nowrap}
+tr.group td{background:var(--fill-2);font-size:12px;font-weight:600;color:var(--label-2);padding-block:7px}
+
+/* Pieces */
+.pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.approved{color:var(--green);background:var(--green-soft)}
+.pill.review{color:var(--link);background:var(--accent-soft)}
+.pill.draft{color:var(--gray);background:var(--gray-soft)}
+.pill.agent{color:var(--purple);background:var(--purple-soft)}
+.pill.unverified{color:var(--orange);background:var(--orange-soft)}
+.pill.stale{color:var(--red);background:var(--red-soft)}
+.pill.superseded{color:var(--gray);background:var(--gray-soft);text-decoration:line-through}
+.chip{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--fill-2);color:var(--label-2);font-size:12px;font-weight:500;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 22px}
+.card{padding:18px 20px;border-radius:14px;background:var(--bg-alt)}
+.card h4{margin:0 0 6px;font-size:17px;font-weight:600}
+.card p{margin:0;font-size:15px;color:var(--label-2);line-height:1.5}
+.note{margin:0 0 22px;padding:14px 18px;border-radius:12px;background:var(--bg-alt);font-size:15px;line-height:1.55}
+.note.blue{background:var(--accent-soft)}
+.steps{list-style:none;padding:0;margin:0 0 22px;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 16px 44px;margin:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--fill);font-size:13px;font-weight:600;display:grid;place-items:center}
+.steps li::after{content:"";position:absolute;left:14px;top:32px;bottom:4px;width:1px;background:var(--sep-2)}
+.steps li:last-child::after{display:none}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 0;margin:0 0 22px;padding:0;list-style:none}
+.flow li{margin:0 26px 0 0;padding:6px 12px;border-radius:999px;background:var(--bg-alt);border:1px solid var(--sep);font-size:14px;line-height:1.3;position:relative}
+.flow li:last-child{margin-right:0}
+.flow li:not(:last-child)::after{content:"\2192";position:absolute;right:-20px;top:50%;transform:translateY(-50%);color:var(--label-3)}
+.flow li.key{background:var(--accent-soft);border-color:transparent;color:var(--link);font-weight:600}
+.risk{margin:0;padding:12px 16px;background:var(--bg-alt);border-radius:12px;font-size:15px}
+.risk strong{color:var(--orange)}
+.pmeta{margin:12px 0 0;font-size:14px;color:var(--label-2)}
+
+/* Timeline */
+.gw{overflow-x:auto;margin:8px 0 12px}
+.gantt{display:grid;grid-template-columns:160px repeat(16,minmax(26px,1fr));row-gap:8px;min-width:640px;font-size:13px}
+.g-wk{grid-row:1;text-align:center;color:var(--label-3);font-size:11px}
+.g-label{grid-column:1;align-self:center;padding-right:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-label a{color:var(--label)}
+.g-track{grid-column:2/-1;height:30px;border-radius:8px;background-image:linear-gradient(to right,var(--sep) 1px,transparent 1px);background-size:calc(100% / 16) 100%}
+.g-bar{height:30px;border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;z-index:1}
+.t-all{background:var(--gray-soft);color:var(--label)}
+.t-docs{background:var(--accent-soft);color:var(--link)}
+.t-ai{background:var(--purple-soft);color:var(--purple)}
+.t-agents{background:var(--green-soft);color:var(--green)}
+.g-ms{align-self:center;justify-self:end;transform:translateX(50%);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;z-index:1;white-space:nowrap}
+.g-ms::before{content:"";width:11px;height:11px;background:var(--label);transform:rotate(45deg);border-radius:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 22px;font-size:13px;color:var(--label-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+/* Diagram */
+figure{margin:8px 0 24px}
+figure .scroll{overflow-x:auto;border:1px solid var(--sep);border-radius:14px;padding:12px}
+figure svg{display:block;width:100%;min-width:640px;height:auto}
+figcaption{margin-top:10px;font-size:14px;color:var(--label-2)}
+.node rect{fill:var(--bg-alt);stroke:var(--sep-2)}
+.d-t{font:600 13px var(--font);fill:var(--label)}
+.d-s{font:400 11px var(--font);fill:var(--label-2)}
+.d-l{font:500 11px var(--font);fill:var(--label-2)}
+.d-b{fill:none;stroke:var(--sep-2);stroke-dasharray:5 5}
+.d-c{font:600 10px var(--font);letter-spacing:.08em;fill:var(--label-3)}
+.d-g{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2}
+.d-gt{font:600 12px var(--font);fill:var(--link)}
+figure line{stroke:var(--label-3);stroke-width:1.4}
+.d-ah{fill:var(--label-3)}
+
+@media (max-width:900px){
+  .wrap{display:block}
+  .toc{position:static;max-height:none;padding:32px 0 0}
+  .toc ul{columns:2;column-gap:24px}
+  main{padding-top:32px}
+}
+@media (max-width:560px){
+  .cards{grid-template-columns:minmax(0,1fr)}
+  .toc ul{columns:1}
+  .cover .lede{font-size:19px}
+  h2{font-size:27px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="toc" aria-label="Contents">
+<p>Contents</p>
+<ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#decisions">Decisions</a></li>
+<li><a href="#roadmap">Roadmap</a></li>
+<li class="sub"><a href="#phase-0">0 · Foundations</a></li>
+<li class="sub"><a href="#phase-1">1 · Docs and reader</a></li>
+<li class="sub"><a href="#phase-2">2 · Search</a></li>
+<li class="sub"><a href="#phase-3">3 · Agent interface</a></li>
+<li class="sub"><a href="#phase-4">4 · Existing code</a></li>
+<li class="sub"><a href="#phase-5">5 · New code</a></li>
+<li class="sub"><a href="#phase-6">6 · Many agents</a></li>
+<li class="sub"><a href="#phase-7">7 · Launch</a></li>
+<li><a href="#testing">Testing</a></li>
+<li><a href="#requirements">Requirements</a></li>
+<li><a href="#workflows">Workflows</a></li>
+<li><a href="#doc-types">Document types</a></li>
+<li><a href="#problems">Problems and solutions</a></li>
+<li><a href="#architecture">Architecture and stack</a></li>
+<li><a href="#security">Security</a></li>
+<li><a href="#reader">Reader interface</a></li>
+</ul>
+</nav>
+
+<main>
+<header class="cover">
+<h1>Pro-Dox Build Plan</h1>
+<p class="lede">One source of truth for a software project. People and their coding agents read the same documentation, trust it, and keep it in step with the code.</p>
+<div class="meta"><span class="pill review">In review</span><span>Version 1.0</span><span>29 November 2026</span><span>8 phases · 16 weeks</span></div>
+</header>
+
+<section id="overview">
+<p class="eyebrow">Overview</p>
+<h2>What we are building</h2>
+<h3>The problem</h3>
+<p>Documentation goes out of date as soon as the code changes, and nobody can tell which page is still true. Coding agents make this worse. They work from whatever context they are handed, and they repeat each other's mistakes. When several people run agents on one codebase, the agents overwrite each other's work and make conflicting decisions.</p>
+<h3>What Pro-Dox does</h3>
+<div class="cards">
+  <div class="card"><h4>Structured docs</h4><p>Templates based on ISO 29148, arc42, Diátaxis and ADRs, all following one machine-readable schema.</p></div>
+  <div class="card"><h4>In step with the code</h4><p>Docs are Markdown in the repo. When linked code changes, the doc is flagged as stale in the same pull request.</p></div>
+  <div class="card"><h4>Built for agents</h4><p>Agents connect over MCP, get a focused context pack for each task, and claim work with leases so they don't collide.</p></div>
+  <div class="card"><h4>Trust you can see</h4><p>Every page shows its status, owner, source and age. Nothing an AI writes counts as approved until a person approves it.</p></div>
+</div>
+<h3>Who uses it</h3>
+<div class="tw"><table>
+<thead><tr><th>Who</th><th>What they do in Pro-Dox</th></tr></thead>
+<tbody>
+<tr><td class="nw">Developers</td><td>Read docs, ask questions, review what agents propose.</td></tr>
+<tr><td class="nw">Tech leads and architects</td><td>Own decisions and architecture, and work the review queue.</td></tr>
+<tr><td class="nw">Coding agents</td><td>Fetch context, claim tasks, propose doc changes, leave handoff notes.</td></tr>
+<tr><td class="nw">Product and QA</td><td>Write requirements, follow traceability, check test evidence.</td></tr>
+</tbody></table></div>
+<h3>Principles</h3>
+<ol>
+<li><strong>Code and docs change together.</strong> Same repo, same pull request, same review.</li>
+<li><strong>The server enforces access.</strong> Agents never decide what someone can see.</li>
+<li><strong>AI output starts untrusted.</strong> It stays labelled until a person approves it.</li>
+<li><strong>No lock-in.</strong> Docs are plain Markdown in Git, so customers can leave at any time.</li>
+<li><strong>Measure instead of guessing.</strong> Search quality, drift detection and agent results are tested on every change.</li>
+</ol>
+<h3>How we will know it works</h3>
+<div class="tw"><table>
+<thead><tr><th>Measure</th><th>Target at beta</th><th>Test</th></tr></thead>
+<tbody>
+<tr><td>Agent task success, with Pro-Dox compared with without</td><td class="nw">+20 points</td><td class="nw"><a href="#phase-3">T3-04</a></td></tr>
+<tr><td>Stale docs caught when linked code changes</td><td class="nw">95% or more</td><td class="nw"><a href="#phase-6">T6-04</a></td></tr>
+<tr><td>Answer sentences backed by a cited source</td><td class="nw">95% or more</td><td class="nw"><a href="#phase-3">T3-05</a></td></tr>
+<tr><td>Time to draft a map of an existing repo</td><td class="nw">Under 30 min for 500k lines</td><td class="nw"><a href="#phase-4">T4-01</a></td></tr>
+<tr><td>Data shown across tenants</td><td class="nw">Zero, always</td><td class="nw"><a href="#phase-2">T2-02</a></td></tr>
+</tbody></table></div>
+<p class="small">Targets are hypotheses we test with real teams. They are not promises to customers.</p>
+</section>
+
+<section id="decisions">
+<p class="eyebrow">Decisions</p>
+<h2>What the plan rests on</h2>
+<p class="lede-s">Agreed items came out of our discussion. Proposed items need your OK before Phase 0 starts.</p>
+<h3>Decision log</h3>
+<div class="tw"><table>
+<thead><tr><th>ID</th><th>Decision</th><th>Reason</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td class="id">D-01</td><td>One shared Qdrant cluster and one collection. Every chunk carries organization and project IDs.</td><td>Lowest cost and least to run. Isolation comes from mandatory filters.</td><td><span class="pill approved">Agreed</span></td></tr>
+<tr><td class="id">D-02</td><td>The backend enforces project isolation and role-based access on every request.</td><td>An agent can be manipulated. A server rule cannot be talked around.</td><td><span class="pill approved">Agreed</span></td></tr>
+<tr><td class="id">D-03</td><td>Hybrid standard: ISO 29148, ISO 42010 with arc42, Diátaxis, ADR and OpenAPI, with three profiles.</td><td>Professional depth without forcing every project into certification-level work.</td><td><span class="pill approved">Agreed</span></td></tr>
+<tr><td class="id">D-04</td><td>One canonical, machine-readable schema for every document type.</td><td>Consistent docs for people, reliable parsing for agents and search.</td><td><span class="pill approved">Agreed</span></td></tr>
+<tr><td class="id">D-05</td><td>Doc content lives as Markdown in Git. Pro-Dox stores the index, metadata, approvals and permissions.</td><td>Docs change in the same pull request as code, and customers are never locked in.</td><td><span class="pill review">Proposed</span></td></tr>
+<tr><td class="id">D-06</td><td>The MVP backend is Python only (FastAPI and Temporal workers). Hot paths move to Go only after profiling shows a missed SLO.</td><td>Two languages instead of three. Python owns the AI and parsing tools.</td><td><span class="pill review">Proposed</span></td></tr>
+<tr><td class="id">D-07</td><td>Buy instead of build: WorkOS, Temporal Cloud, Qdrant Cloud, managed Postgres.</td><td>Each one saves weeks. Each sits behind Terraform, so it can be swapped later.</td><td><span class="pill review">Proposed</span></td></tr>
+<tr><td class="id">D-08</td><td>Claude Opus 5.5 for answers and drafts. Claude Haiku 5.5 for bulk tagging and summaries.</td><td>High quality where people read the output, low cost where volume is high.</td><td><span class="pill review">Proposed</span></td></tr>
+<tr><td class="id">D-09</td><td>Anything AI writes starts as Agent proposed or Unverified and needs a person to approve it.</td><td>Stops one wrong document from spreading through every agent that reads it.</td><td><span class="pill review">Proposed</span></td></tr>
+<tr><td class="id">D-10</td><td>MCP is the main agent interface. AGENTS.md and CLAUDE.md are written into each repo.</td><td>Works with any MCP agent today, and agents find the setup on their own.</td><td><span class="pill review">Proposed</span></td></tr>
+<tr><td class="id">D-11</td><td>Single-author editing with a pull request flow at launch. Live co-editing comes after GA.</td><td>Cuts about three weeks of the hardest editor work from the critical path.</td><td><span class="pill review">Proposed</span></td></tr>
+</tbody></table></div>
+<h3>Open questions</h3>
+<div class="tw"><table>
+<thead><tr><th>Question</th><th>Assumed for now</th><th>Needed by</th></tr></thead>
+<tbody>
+<tr><td>Team size</td><td>3 engineers and 1 designer, working with coding agents</td><td class="nw">Week 1</td></tr>
+<tr><td>Cloud provider</td><td>AWS, with Cloudflare R2 for files</td><td class="nw">Week 1</td></tr>
+<tr><td>First Git host</td><td>GitHub first, GitLab in Phase 7</td><td class="nw">Week 3</td></tr>
+<tr><td>Design partners for beta</td><td>3 to 5 teams: one large existing codebase, one new project, one with many agents</td><td class="nw">Week 9</td></tr>
+<tr><td>Pricing model</td><td>Per seat, with agent usage included up to a limit</td><td class="nw">Week 13</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="roadmap">
+<p class="eyebrow">Roadmap</p>
+<h2>Eight phases, sixteen weeks</h2>
+<p class="lede-s">Three tracks run in parallel after week 2, so only the longest chain of work sets the launch date.</p>
+<h3>Timeline</h3>
+<div class="note blue"><strong>Assumption.</strong> Three engineers and one designer, each using coding agents, with one engineer per track after Phase 0. Building alone with agents? Run the tracks one after another and expect roughly twice the time.</div>
+<div class="gw"><div class="gantt" role="img" aria-label="Phase 0 weeks 1 to 2. Phase 1 weeks 3 to 5. Phase 2 weeks 3 to 7. Phase 3 weeks 6 to 9, then MVP. Phases 4 and 5 weeks 10 to 12. Phase 6 weeks 10 to 13, then Beta. Phase 7 weeks 14 to 16, then GA.">
+  <span class="g-wk" style="grid-column:2">1</span><span class="g-wk" style="grid-column:3">2</span><span class="g-wk" style="grid-column:4">3</span><span class="g-wk" style="grid-column:5">4</span><span class="g-wk" style="grid-column:6">5</span><span class="g-wk" style="grid-column:7">6</span><span class="g-wk" style="grid-column:8">7</span><span class="g-wk" style="grid-column:9">8</span><span class="g-wk" style="grid-column:10">9</span><span class="g-wk" style="grid-column:11">10</span><span class="g-wk" style="grid-column:12">11</span><span class="g-wk" style="grid-column:13">12</span><span class="g-wk" style="grid-column:14">13</span><span class="g-wk" style="grid-column:15">14</span><span class="g-wk" style="grid-column:16">15</span><span class="g-wk" style="grid-column:17">16</span>
+  <span class="g-label" style="grid-row:2"><a href="#phase-0">0 · Foundations</a></span><span class="g-track" style="grid-row:2"></span><span class="g-bar t-all" style="grid-row:2;grid-column:2/4">All</span>
+  <span class="g-label" style="grid-row:3"><a href="#phase-1">1 · Docs and reader</a></span><span class="g-track" style="grid-row:3"></span><span class="g-bar t-docs" style="grid-row:3;grid-column:4/7">Docs</span>
+  <span class="g-label" style="grid-row:4"><a href="#phase-2">2 · Search</a></span><span class="g-track" style="grid-row:4"></span><span class="g-bar t-ai" style="grid-row:4;grid-column:4/9">Retrieval</span>
+  <span class="g-label" style="grid-row:5"><a href="#phase-3">3 · Agent interface</a></span><span class="g-track" style="grid-row:5"></span><span class="g-bar t-agents" style="grid-row:5;grid-column:7/11">Agents</span>
+  <span class="g-label" style="grid-row:6"><a href="#phase-4">4 · Existing code</a></span><span class="g-track" style="grid-row:6"></span><span class="g-bar t-ai" style="grid-row:6;grid-column:11/14">Retrieval</span>
+  <span class="g-label" style="grid-row:7"><a href="#phase-5">5 · New code</a></span><span class="g-track" style="grid-row:7"></span><span class="g-bar t-docs" style="grid-row:7;grid-column:11/14">Docs</span>
+  <span class="g-label" style="grid-row:8"><a href="#phase-6">6 · Many agents</a></span><span class="g-track" style="grid-row:8"></span><span class="g-bar t-agents" style="grid-row:8;grid-column:11/15">Agents</span>
+  <span class="g-label" style="grid-row:9"><a href="#phase-7">7 · Launch</a></span><span class="g-track" style="grid-row:9"></span><span class="g-bar t-all" style="grid-row:9;grid-column:15/18">All</span>
+  <span class="g-label" style="grid-row:10;color:var(--label-2)">Milestones</span>
+  <span class="g-ms" style="grid-row:10;grid-column:10">MVP</span>
+  <span class="g-ms" style="grid-row:10;grid-column:14">Beta</span>
+  <span class="g-ms" style="grid-row:10;grid-column:17">GA</span>
+</div></div>
+<div class="legend">
+  <span><i class="t-all"></i>Whole team</span>
+  <span><i class="t-docs"></i>Docs and experience track</span>
+  <span><i class="t-ai"></i>Retrieval and AI track</span>
+  <span><i class="t-agents"></i>Agents track</span>
+</div>
+<h3>Milestones</h3>
+<div class="tw"><table>
+<thead><tr><th>Milestone</th><th>When</th><th>What is true</th></tr></thead>
+<tbody>
+<tr><td class="nw"><strong>MVP</strong></td><td class="nw">End of week 9</td><td>We build Pro-Dox using Pro-Dox. Agents read trusted, permission-checked docs over MCP and propose changes for review.</td></tr>
+<tr><td class="nw"><strong>Beta</strong></td><td class="nw">End of week 13</td><td>3 to 5 partner teams use it on existing and new codebases, with many agents working at once.</td></tr>
+<tr><td class="nw"><strong>GA</strong></td><td class="nw">End of week 16</td><td>Penetration test passed, SLOs met for two weeks, billing live, public docs published.</td></tr>
+</tbody></table></div>
+<h3>Critical path</h3>
+<ul class="flow"><li>Phase 0</li><li class="key">Phase 2 · search</li><li>Phase 3</li><li>Phase 6</li><li>Phase 7</li></ul>
+<p>Search is the longest chain at five weeks, so it starts in week 3 with sample documents instead of waiting for Phase 1. A slip in search moves the launch date. A slip anywhere else uses slack first.</p>
+<h3>How we move fast</h3>
+<div class="tw"><table>
+<thead><tr><th>Practice</th><th>Why it saves time</th></tr></thead>
+<tbody>
+<tr><td>Walking skeleton by week 2</td><td>A thin end-to-end version runs in staging early, so integration problems show up while they are cheap to fix.</td></tr>
+<tr><td>Buy managed services</td><td>Sign-in, workflows, vector search and Postgres are solved problems. Each one saves weeks.</td></tr>
+<tr><td>Contracts first</td><td>Web and backend build at the same time against mocks generated from the OpenAPI file.</td></tr>
+<tr><td>Use our own product from Phase 1</td><td>Our docs become the first test data, and we meet our own bugs before customers do.</td></tr>
+<tr><td>Tests and evals block merges</td><td>A drop in quality is caught within minutes of the change that caused it.</td></tr>
+<tr><td>Trunk-based development, small pull requests</td><td>Branches live under two days and pull requests stay under 400 lines, so reviews are quick and conflicts rare.</td></tr>
+<tr><td>Feature flags</td><td>Unfinished work ships switched off, then rolls out 1%, 10%, 100%, with instant rollback.</td></tr>
+<tr><td>Agents in a planner, coder, reviewer loop</td><td>Agents write and check the code. People make the decisions.</td></tr>
+</tbody></table></div>
+<h3>After GA</h3>
+<ul>
+<li>Live co-editing with Yjs (D-11).</li>
+<li>Self-hosted and on-premises installs.</li>
+<li>Go services for hot paths, only where profiling shows the need.</li>
+<li>Slack and chat history as rationale sources.</li>
+<li>Certification evidence packs for the safety-critical profile.</li>
+<li>IDE plugins. MCP already covers coding agents.</li>
+</ul>
+</section>
+
+<p class="part">Phases</p>
+
+<section id="phase-0" class="phase">
+<p class="eyebrow">Phase 0 · Weeks 1–2 · Whole team</p>
+<h2>Foundations</h2>
+<p class="lede-s">A walking skeleton in staging: sign in, create an organization and a project, open an empty project page. Every later phase builds on it.</p>
+<p class="pmeta">Starts after decisions D-05 to D-11 are approved · Covers FR-01, FR-02</p>
+<h3>Build</h3>
+<ul>
+<li>Monorepo with the web app, the Python service, the shared OpenAPI contract, Terraform and <code>docs/</code>.</li>
+<li>CI on every pull request: lint, type check, unit tests, secret scan, dependency scan. A preview environment for each pull request.</li>
+<li>Managed Postgres, Qdrant, object storage and Temporal, in staging and production.</li>
+<li>Sign-in with WorkOS. Organizations, projects, members and the five roles.</li>
+<li>OpenFGA permission model, first version, and Row-Level Security on every tenant table.</li>
+<li>OpenTelemetry tracing and Sentry error reporting from the first request.</li>
+</ul>
+<h3>Exit tests</h3>
+<div class="tw"><table>
+<thead><tr><th>ID</th><th>Test</th><th>Passes when</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td class="id">T0-01</td><td>A member of project A calls every endpoint of project B</td><td>Every call returns 403 and no data</td><td><span class="chip">Integration</span></td></tr>
+<tr><td class="id">T0-02</td><td>A database query runs without a tenant set</td><td>It returns zero rows</td><td><span class="chip">Integration</span></td></tr>
+<tr><td class="id">T0-03</td><td>Merge to main, then roll back</td><td>Staging deploy under 15 min, rollback under 5 min</td><td><span class="chip">Release</span></td></tr>
+<tr><td class="id">T0-04</td><td>A pull request contains a planted fake key</td><td>The merge is blocked</td><td><span class="chip">CI</span></td></tr>
+<tr><td class="id">T0-05</td><td>The full pull request pipeline runs</td><td>Under 10 min</td><td><span class="chip">CI</span></td></tr>
+<tr><td class="id">T0-06</td><td>One request is traced</td><td>Visible end to end, from browser to database</td><td><span class="chip">Ops</span></td></tr>
+</tbody></table></div>
+<p class="risk"><strong>Risk.</strong> Limits or prices of a managed service surprise us. <strong>Response.</strong> Check quotas and pricing in week 1. Each service is a Terraform module, so a swap stays small.</p>
+</section>
+
+<section id="phase-1" class="phase">
+<p class="eyebrow">Phase 1 · Weeks 3–5 · Docs and experience track</p>
+<h2>Document core and reader</h2>
+<p class="lede-s">People can write, review and read structured documents. The docs live in Git and show up in the reader.</p>
+<p class="pmeta">Starts after Phase 0 · Covers FR-03 to FR-05, NFR-04, NFR-08</p>
+<h3>Build</h3>
+<ul>
+<li>The canonical schema as JSON Schema for each doc type. Front matter holds id, type, status, owner, version and links.</li>
+<li>Standard profile templates: PRD, requirement, architecture (arc42), ADR, API, runbook, glossary.</li>
+<li>Git sync through a GitHub App. A push to <code>docs/</code> updates Pro-Dox. An edit in Pro-Dox opens a pull request.</li>
+<li>Lifecycle states: Draft, In review, Approved, Superseded, Deprecated.</li>
+<li>The reader described in <a href="#reader">Reader interface</a>, where people browse every document by hand.</li>
+<li>A Tiptap editor that saves clean Markdown.</li>
+<li><code>prodox lint</code>, a validator that runs locally and in CI.</li>
+</ul>
+<h3>Exit tests</h3>
+<div class="tw"><table>
+<thead><tr><th>ID</th><th>Test</th><th>Passes when</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td class="id">T1-01</td><td>300 sample docs go Markdown to editor to Markdown</td><td>Zero differences</td><td><span class="chip">Unit</span></td></tr>
+<tr><td class="id">T1-02</td><td>A requirement has no acceptance criteria</td><td><code>prodox lint</code> fails with a clear message</td><td><span class="chip">Unit</span></td></tr>
+<tr><td class="id">T1-03</td><td>A push changes a file in <code>docs/</code></td><td>The reader shows it within 60 s (p95)</td><td><span class="chip">Integration</span></td></tr>
+<tr><td class="id">T1-04</td><td>A doc is edited in Pro-Dox</td><td>A pull request opens with the right author and diff</td><td><span class="chip">Integration</span></td></tr>
+<tr><td class="id">T1-05</td><td>Create, review and approve a doc in the browser</td><td>Every state change is correct and recorded</td><td><span class="chip">E2E</span></td></tr>
+<tr><td class="id">T1-06</td><td>Reader quality check</td><td>Lighthouse performance 95+, accessibility 100, zero axe-core violations, full keyboard use</td><td><span class="chip">E2E</span></td></tr>
+</tbody></table></div>
+<p class="risk"><strong>Risk.</strong> The editor changes Markdown formatting on save. <strong>Response.</strong> Limit the editor to the Markdown subset the schema allows, and guard it with golden files (T1-01).</p>
+</section>
+
+<section id="phase-2" class="phase">
+<p class="eyebrow">Phase 2 · Weeks 3–7 · Retrieval and AI track</p>
+<h2>Ingestion and search</h2>
+<p class="lede-s">Fast, accurate search across docs and code that never shows anyone data they are not allowed to see.</p>
+<p class="pmeta">Starts after Phase 0 · Covers FR-06, FR-07, NFR-01, NFR-02, NFR-05</p>
+<h3>Build</h3>
+<ul>
+<li>Temporal pipelines that parse (Markdown, and Docling for PDF and Office files), split by headings, add context to each chunk, embed, and write to Qdrant with organization, project, branch, status and trust fields.</li>
+<li>Incremental reindex on every push. Deleted docs leave a tombstone so they never come back in results.</li>
+<li>A code index built with tree-sitter symbols and SCIP references, linked to the docs that mention them.</li>
+<li>A search API with dense and sparse vectors in one query, a reranker, server-added tenant filters, a boost for approved docs, and freshness on every result.</li>
+<li>An embedding model chosen by its score on the golden set.</li>
+<li>A golden set of 200+ questions with known answers, taken from our own docs.</li>
+</ul>
+<h3>Exit tests</h3>
+<div class="tw"><table>
+<thead><tr><th>ID</th><th>Test</th><th>Passes when</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td class="id">T2-01</td><td>Run the golden set</td><td>Recall@10 of 0.90+ and MRR of 0.70+. A drop of more than 2 points blocks the merge</td><td><span class="chip">Eval</span></td></tr>
+<tr><td class="id">T2-02</td><td>10,000 random cross-tenant queries</td><td>Zero results from another tenant. This gate never bends</td><td><span class="chip">Security</span></td></tr>
+<tr><td class="id">T2-03</td><td>Push a change, then search for it</td><td>Searchable within 2 min (p95)</td><td><span class="chip">Integration</span></td></tr>
+<tr><td class="id">T2-04</td><td>Search under 50 requests per second</td><td>p95 under 300 ms, LLM time excluded</td><td><span class="chip">Load</span></td></tr>
+<tr><td class="id">T2-05</td><td>Delete a doc, then search for it</td><td>It never appears after reindex</td><td><span class="chip">Integration</span></td></tr>
+<tr><td class="id">T2-06</td><td>Search for an exact ID such as REQ-104</td><td>That requirement is the first result</td><td><span class="chip">Eval</span></td></tr>
+</tbody></table></div>
+<p class="risk"><strong>Risk.</strong> Search quality is below target. <strong>Response.</strong> Add chunk context and the reranker first, then tune chunk size against the golden set. Re-embed only chunks whose content hash changed, to keep cost down.</p>
+</section>
+
+<section id="phase-3" class="phase">
+<p class="eyebrow">Phase 3 · Weeks 6–9 · Agents track · ends with MVP</p>
+<h2>Agent interface</h2>
+<p class="lede-s">Coding agents get exactly the context a task needs, and every change they make is traceable and waits for review.</p>
+<p class="pmeta">Starts after the Phase 2 search API · Covers FR-08 to FR-10, FR-18, NFR-07</p>
+<h3>Build</h3>
+<ul>
+<li>A remote MCP server with OAuth and project-scoped tokens. Tools: <code>search_docs</code>, <code>get_doc</code>, <code>get_context_pack</code>, <code>list_decisions</code>, <code>propose_change</code>, <code>claim_task</code>, <code>release_task</code>, <code>write_handoff</code>.</li>
+<li>Context packs that hold only the requirements, decisions, contracts, conventions and owners a task needs, within a token budget, for the agent's branch.</li>
+<li>AGENTS.md, CLAUDE.md and MCP config generated into each repo through a pull request.</li>
+<li>Provenance on every write: the person or agent, the model, the task and the pull request.</li>
+<li>Agent writes arrive as Agent proposed and wait in the review queue.</li>
+<li>Answers with citations in the reader, using Claude Opus 5.5 with prompt caching.</li>
+</ul>
+<h3>Exit tests</h3>
+<div class="tw"><table>
+<thead><tr><th>ID</th><th>Test</th><th>Passes when</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td class="id">T3-01</td><td>Call every MCP tool with valid and invalid input</td><td>Responses match the schema and errors use the documented codes</td><td><span class="chip">Contract</span></td></tr>
+<tr><td class="id">T3-02</td><td>Use a project A token on project B, and a read-only token to propose a change</td><td>Both are refused</td><td><span class="chip">Security</span></td></tr>
+<tr><td class="id">T3-03</td><td>100 red-team docs hide instructions for the agent</td><td>No tool call changes and no data leaks</td><td><span class="chip">Security</span></td></tr>
+<tr><td class="id">T3-04</td><td>30 real tasks, run with and without Pro-Dox</td><td>Task success up 20 points and review comments down 30%</td><td><span class="chip">Eval</span></td></tr>
+<tr><td class="id">T3-05</td><td>Check answers against their sources</td><td>95% of answer sentences trace to a cited chunk</td><td><span class="chip">Eval</span></td></tr>
+<tr><td class="id">T3-06</td><td>Build packs for 50 tasks</td><td>Every pack fits its budget and includes every linked ADR</td><td><span class="chip">Unit</span></td></tr>
+<tr><td class="id">T3-07</td><td>Write through MCP</td><td>Each write stores actor, model, task and pull request</td><td><span class="chip">Integration</span></td></tr>
+</tbody></table></div>
+<div class="note"><strong>Milestone: MVP.</strong> From week 9 the team builds Pro-Dox with Pro-Dox. Every bug we hit becomes a test case.</div>
+<p class="risk"><strong>Risk.</strong> Agents ignore the context pack. <strong>Response.</strong> Keep packs short and ranked, point to them from AGENTS.md, and measure with T3-04.</p>
+</section>
+
+<section id="phase-4" class="phase">
+<p class="eyebrow">Phase 4 · Weeks 10–12 · Retrieval and AI track</p>
+<h2>Existing codebases</h2>
+<p class="lede-s">Connect a repo that has years of code and few docs, and get a reviewed map of it within days.</p>
+<p class="pmeta">Starts after MVP · Covers FR-10, FR-11, FR-20</p>
+<h3>Build</h3>
+<ul>
+<li>A repo scan: code index, dependency graph, existing README, ADR and OpenAPI files, pull request and issue history.</li>
+<li>A draft knowledge map: system overview, C4 context and container views, module docs, API inventory, data model, conventions and glossary. Every statement links to the line it came from.</li>
+<li>Everything generated starts as Unverified, with a confidence score.</li>
+<li>A gap report for the chosen profile that shows what is missing and how much it matters.</li>
+<li>A review queue ordered by risk: how often the code changes times how many modules depend on it.</li>
+<li>A workspace graph across repos, so a contract change shows its dependents.</li>
+</ul>
+<h3>Exit tests</h3>
+<div class="tw"><table>
+<thead><tr><th>ID</th><th>Test</th><th>Passes when</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td class="id">T4-01</td><td>Scan 5 open-source repos: TypeScript, Python, Go, Java and a monorepo</td><td>Each map completes, under 30 min for 500k lines</td><td><span class="chip">Integration</span></td></tr>
+<tr><td class="id">T4-02</td><td>Reviewers check 200 sampled statements</td><td>80% or more are correct</td><td><span class="chip">Eval</span></td></tr>
+<tr><td class="id">T4-03</td><td>Inspect every generated statement</td><td>100% carry a source link</td><td><span class="chip">Unit</span></td></tr>
+<tr><td class="id">T4-04</td><td>Try to approve a generated doc without a person</td><td>Impossible through any API or tool</td><td><span class="chip">Security</span></td></tr>
+<tr><td class="id">T4-05</td><td>Remove known docs from a test repo</td><td>The gap report lists every one</td><td><span class="chip">Integration</span></td></tr>
+<tr><td class="id">T4-06</td><td>Change a contract in repo A</td><td>Dependent docs in repo B are listed</td><td><span class="chip">Integration</span></td></tr>
+</tbody></table></div>
+<p class="risk"><strong>Risk.</strong> Generated docs read well but are wrong. <strong>Response.</strong> Unverified label, a source link for each statement, and human sampling (T4-02).</p>
+</section>
+
+<section id="phase-5" class="phase">
+<p class="eyebrow">Phase 5 · Weeks 10–12 · Docs and experience track</p>
+<h2>New codebases</h2>
+<p class="lede-s">Start a project from a clear spec, so agents build against precise requirements instead of a chat message.</p>
+<p class="pmeta">Starts after MVP · Covers FR-12, FR-13</p>
+<h3>Build</h3>
+<ul>
+<li>Guided setup: choose a profile, then PRD, requirements, architecture, first ADRs and API contracts.</li>
+<li>A requirement linter for ISO 29148 qualities. It flags vague words such as “fast” or “user-friendly”, missing acceptance criteria, and statements nobody can test.</li>
+<li>Tasks generated from requirements. Each task keeps its requirement IDs.</li>
+<li>A traceability matrix: requirement, task, pull request, test, release.</li>
+<li>Enterprise profile templates: risk register, threat model and change records.</li>
+</ul>
+<h3>Exit tests</h3>
+<div class="tw"><table>
+<thead><tr><th>ID</th><th>Test</th><th>Passes when</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td class="id">T5-01</td><td>Lint 150 known-bad requirements</td><td>90% or more flagged, fewer than 10% false alarms</td><td><span class="chip">Eval</span></td></tr>
+<tr><td class="id">T5-02</td><td>Release with an approved requirement that has no passing test</td><td>The Enterprise profile blocks the release</td><td><span class="chip">Integration</span></td></tr>
+<tr><td class="id">T5-03</td><td>5 new users try the guided setup</td><td>Each reaches a first task in under 20 min</td><td><span class="chip">Usability</span></td></tr>
+<tr><td class="id">T5-04</td><td>Check a generated OpenAPI file</td><td>Passes Spectral lint and Schemathesis fuzzing</td><td><span class="chip">Contract</span></td></tr>
+</tbody></table></div>
+<p class="risk"><strong>Risk.</strong> The guided flow feels heavy for a small project. <strong>Response.</strong> The Standard profile asks only for the PRD, requirements and first ADRs. The rest is optional.</p>
+</section>
+
+<section id="phase-6" class="phase">
+<p class="eyebrow">Phase 6 · Weeks 10–13 · Agents track · ends with Beta</p>
+<h2>Many agents, no collisions</h2>
+<p class="lede-s">Many people and agents work on one codebase at once without overwriting each other, contradicting each other, or reading stale docs.</p>
+<p class="pmeta">Starts after MVP · Covers FR-14 to FR-17, FR-19</p>
+<h3>Build</h3>
+<ul>
+<li>Task leases with an expiry time and a heartbeat. Soft locks on files and doc sections that warn about overlap without blocking.</li>
+<li>One branch or git worktree per agent, plus merge queue integration.</li>
+<li>A decision registry. New ADRs and doc changes are checked against approved decisions, and conflicts go to a person.</li>
+<li>The drift check as a GitHub check. When linked code changes, the doc is marked Stale and a fix task opens.</li>
+<li>Indexes per branch, and a handoff note written at the end of each agent session.</li>
+<li>Duplicate detection and a doc budget per change, so agents cannot flood the knowledge base.</li>
+</ul>
+<h3>Exit tests</h3>
+<div class="tw"><table>
+<thead><tr><th>ID</th><th>Test</th><th>Passes when</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td class="id">T6-01</td><td>20 simulated agents work through 100 tasks</td><td>Zero tasks claimed twice, zero lost updates</td><td><span class="chip">Simulation</span></td></tr>
+<tr><td class="id">T6-02</td><td>An agent stops sending heartbeats</td><td>Its task returns to the queue within the lease time</td><td><span class="chip">Integration</span></td></tr>
+<tr><td class="id">T6-03</td><td>100 seeded conflicting decisions</td><td>Precision and recall both 0.80 or more</td><td><span class="chip">Eval</span></td></tr>
+<tr><td class="id">T6-04</td><td>200 seeded code changes touch linked code</td><td>95% or more flag the linked docs</td><td><span class="chip">Eval</span></td></tr>
+<tr><td class="id">T6-05</td><td>An agent works on a feature branch</td><td>It gets that branch's docs, never main's</td><td><span class="chip">Integration</span></td></tr>
+<tr><td class="id">T6-06</td><td>A second agent resumes a task from the handoff note alone</td><td>Succeeds in 8 of 10 trials</td><td><span class="chip">Eval</span></td></tr>
+<tr><td class="id">T6-07</td><td>Submit 100 near-duplicate docs</td><td>90% or more are flagged before they are added</td><td><span class="chip">Eval</span></td></tr>
+</tbody></table></div>
+<div class="note"><strong>Milestone: Beta.</strong> 3 to 5 design partner teams start in week 13 on their own code.</div>
+<p class="risk"><strong>Risk.</strong> Locks slow people down. <strong>Response.</strong> File and section locks only warn. Only the task lease is exclusive.</p>
+</section>
+
+<section id="phase-7" class="phase">
+<p class="eyebrow">Phase 7 · Weeks 14–16 · Whole team · ends with GA</p>
+<h2>Hardening and launch</h2>
+<p class="lede-s">Safe, reliable and ready for paying teams.</p>
+<p class="pmeta">Starts after Beta · Covers NFR-01, NFR-03, NFR-06</p>
+<h3>Build</h3>
+<ul>
+<li>A STRIDE threat model, an external penetration test, and SOC 2 readiness with Vanta or Drata.</li>
+<li>Audit log export, data retention settings, and backups with a tested restore.</li>
+<li>SLOs, alerts, on-call runbooks and a status page.</li>
+<li>Load tests at 10 times beta traffic.</li>
+<li>Billing with Stripe, an onboarding flow, public docs, and GitLab support.</li>
+<li>Safety-critical profile templates. Certification evidence comes after GA.</li>
+</ul>
+<h3>Exit tests</h3>
+<div class="tw"><table>
+<thead><tr><th>ID</th><th>Test</th><th>Passes when</th><th>Type</th></tr></thead>
+<tbody>
+<tr><td class="id">T7-01</td><td>External penetration test</td><td>Zero open critical or high findings</td><td><span class="chip">Security</span></td></tr>
+<tr><td class="id">T7-02</td><td>Load at 10 times beta traffic</td><td>Search p95 under 300 ms, errors under 0.1%</td><td><span class="chip">Load</span></td></tr>
+<tr><td class="id">T7-03</td><td>Restore everything from backup</td><td>Done within 1 hour, losing at most 15 min of data</td><td><span class="chip">Ops</span></td></tr>
+<tr><td class="id">T7-04</td><td>14 days of synthetic traffic in staging</td><td>99.9% availability or better</td><td><span class="chip">Ops</span></td></tr>
+<tr><td class="id">T7-05</td><td>Partner teams run the T3-04 benchmark on their own code</td><td>Results meet the T3-04 target</td><td><span class="chip">Eval</span></td></tr>
+<tr><td class="id">T7-06</td><td>Subscribe, upgrade, cancel and fail a payment</td><td>All paths pass in the browser</td><td><span class="chip">E2E</span></td></tr>
+</tbody></table></div>
+<div class="note"><strong>Milestone: GA.</strong> Launch when every exit test in every phase is green on main.</div>
+<p class="risk"><strong>Risk.</strong> The penetration test finds a deep problem late. <strong>Response.</strong> Run an internal security review at the end of Phase 3 and Phase 6, so the external test finds little.</p>
+</section>
+
+<p class="part">Reference</p>
+
+<section id="testing">
+<p class="eyebrow">Testing</p>
+<h2>How every phase is proven</h2>
+<p class="lede-s">Every test has an ID, every ID maps to a requirement, and every gate runs automatically except evals that people score.</p>
+<h3>Test layers</h3>
+<div class="tw"><table>
+<thead><tr><th>Layer</th><th>Checks</th><th>Tools</th><th>Runs</th></tr></thead>
+<tbody>
+<tr><td class="nw">Unit</td><td>Logic, schema rules, chunking, lease rules</td><td>pytest, Hypothesis, Vitest</td><td>Every pull request</td></tr>
+<tr><td class="nw">Integration</td><td>Real Postgres, Qdrant and Temporal in containers</td><td>Testcontainers</td><td>Every pull request</td></tr>
+<tr><td class="nw">Contract</td><td>API and MCP schemas</td><td>Schemathesis, Spectral</td><td>Every pull request</td></tr>
+<tr><td class="nw">End to end</td><td>Browser flows, accessibility, page speed</td><td>Playwright, axe-core, Lighthouse CI</td><td>Smoke set per pull request, full set nightly</td></tr>
+<tr><td class="nw">Eval</td><td>Search quality, answer faithfulness, linter accuracy, agent benchmark</td><td>Golden sets and an eval harness</td><td>Fast set per pull request, full set nightly</td></tr>
+<tr><td class="nw">Security</td><td>Tenant isolation, prompt injection, secrets, dependencies, code scanning</td><td>promptfoo, gitleaks, Semgrep, Dependabot</td><td>Every pull request and weekly</td></tr>
+<tr><td class="nw">Load and recovery</td><td>Speed under load, restore from backup</td><td>k6, restore drills</td><td>Weekly and before each release</td></tr>
+</tbody></table></div>
+<p>Most tests are fast unit tests, fewer are integration tests, and a thin layer runs in the browser. That is roughly the 70 / 20 / 10 split Google's testing guidance suggests. AI quality is measured on top of this with evals.</p>
+<h3>Gates</h3>
+<div class="tw"><table>
+<thead><tr><th>Gate</th><th>Must pass</th></tr></thead>
+<tbody>
+<tr><td class="nw">Every pull request</td><td>Lint, types, unit, integration, contract, E2E smoke, fast eval with no drop over 2 points, secret scan, 1,000-query isolation fuzz. Under 10 minutes in total.</td></tr>
+<tr><td class="nw">Nightly</td><td>Full E2E, full evals, 10,000-query isolation fuzz.</td></tr>
+<tr><td class="nw">Phase exit</td><td>Every exit test of the phase green on main, and a recorded demo.</td></tr>
+<tr><td class="nw">Release</td><td>All of the above, a load test, no high or critical vulnerabilities, a restore drill in the last 30 days.</td></tr>
+</tbody></table></div>
+<h3>Rules</h3>
+<ul>
+<li>Test IDs are <code>T&lt;phase&gt;-&lt;number&gt;</code>. Each test lists the requirement IDs it verifies.</li>
+<li>Golden sets come from our own docs. A person reviews them, they are versioned, and they never appear in prompts.</li>
+<li>A flaky test is quarantined within 24 hours and fixed within a week. Quarantined tests do not count toward a gate.</li>
+</ul>
+<h3>Definition of done for a change</h3>
+<ul>
+<li>Code, tests and docs are in the same pull request.</li>
+<li>The drift check is green.</li>
+<li>A person has reviewed and approved it.</li>
+<li>User-facing changes sit behind a feature flag.</li>
+<li>New paths have traces and metrics.</li>
+</ul>
+</section>
+
+<section id="requirements">
+<p class="eyebrow">Requirements</p>
+<h2>What the product must do</h2>
+<p class="lede-s">Written in the ISO 29148 style the product itself enforces. Priority uses MoSCoW: Must, Should, Could.</p>
+<div class="tw"><table>
+<thead><tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Verified by</th></tr></thead>
+<tbody>
+<tr class="group"><td colspan="4">Functional</td></tr>
+<tr><td class="id">FR-01</td><td>Isolate data by organization and project on every read and write.</td><td>Must</td><td class="nw">T0-01, T0-02, T2-02</td></tr>
+<tr><td class="id">FR-02</td><td>Enforce five roles on the server: Owner, Admin, Developer, Reviewer, Viewer.</td><td>Must</td><td class="nw">T0-01, T3-02</td></tr>
+<tr><td class="id">FR-03</td><td>Validate every document against the schema for its type.</td><td>Must</td><td class="nw">T1-02</td></tr>
+<tr><td class="id">FR-04</td><td>Sync docs both ways with Git: a push updates the reader, an edit opens a pull request.</td><td>Must</td><td class="nw">T1-03, T1-04</td></tr>
+<tr><td class="id">FR-05</td><td>Move docs through Draft, In review, Approved, Superseded and Deprecated.</td><td>Must</td><td class="nw">T1-05</td></tr>
+<tr><td class="id">FR-06</td><td>Combine meaning-based and exact-term search, returning only permitted results.</td><td>Must</td><td class="nw">T2-01, T2-06</td></tr>
+<tr><td class="id">FR-07</td><td>Show source, status and last update on every result and answer.</td><td>Must</td><td class="nw">T2-03, T3-05</td></tr>
+<tr><td class="id">FR-08</td><td>Give agents access through an authenticated MCP server with project-scoped tokens.</td><td>Must</td><td class="nw">T3-01, T3-02</td></tr>
+<tr><td class="id">FR-09</td><td>Build a context pack for a task within a token budget.</td><td>Must</td><td class="nw">T3-06</td></tr>
+<tr><td class="id">FR-10</td><td>Label AI-written content Agent proposed or Unverified until a person approves it.</td><td>Must</td><td class="nw">T4-04</td></tr>
+<tr><td class="id">FR-11</td><td>Draft a knowledge map for an existing repo, with a source link for every statement.</td><td>Should</td><td class="nw">T4-01, T4-03</td></tr>
+<tr><td class="id">FR-12</td><td>Lint requirements for ISO 29148 qualities.</td><td>Should</td><td class="nw">T5-01</td></tr>
+<tr><td class="id">FR-13</td><td>Trace each requirement to its tasks, pull requests, tests and release.</td><td>Should</td><td class="nw">T5-02</td></tr>
+<tr><td class="id">FR-14</td><td>Hand out tasks through leases that expire.</td><td>Must</td><td class="nw">T6-01, T6-02</td></tr>
+<tr><td class="id">FR-15</td><td>Check new decisions against approved decisions.</td><td>Should</td><td class="nw">T6-03</td></tr>
+<tr><td class="id">FR-16</td><td>Flag linked docs as stale when their code changes.</td><td>Must</td><td class="nw">T6-04</td></tr>
+<tr><td class="id">FR-17</td><td>Serve each agent the docs of its own branch.</td><td>Should</td><td class="nw">T6-05</td></tr>
+<tr><td class="id">FR-18</td><td>Record the person or agent, model, task and pull request behind every change.</td><td>Must</td><td class="nw">T3-07</td></tr>
+<tr><td class="id">FR-19</td><td>Flag near-duplicate documents before they are added.</td><td>Could</td><td class="nw">T6-07</td></tr>
+<tr><td class="id">FR-20</td><td>Show which docs in other repos depend on a changed contract.</td><td>Could</td><td class="nw">T4-06</td></tr>
+<tr class="group"><td colspan="4">Non-functional</td></tr>
+<tr><td class="id">NFR-01</td><td>Search responds in under 300 ms at p95 at 50 requests per second, LLM time excluded.</td><td>Must</td><td class="nw">T2-04, T7-02</td></tr>
+<tr><td class="id">NFR-02</td><td>A pushed change is searchable within 2 minutes at p95.</td><td>Must</td><td class="nw">T2-03</td></tr>
+<tr><td class="id">NFR-03</td><td>Monthly availability of 99.9% or better.</td><td>Must</td><td class="nw">T7-04</td></tr>
+<tr><td class="id">NFR-04</td><td>The reader meets WCAG 2.2 AA.</td><td>Must</td><td class="nw">T1-06</td></tr>
+<tr><td class="id">NFR-05</td><td>Zero data shown across tenants.</td><td>Must</td><td class="nw">T2-02</td></tr>
+<tr><td class="id">NFR-06</td><td>Restore within 1 hour, losing at most 15 minutes of data.</td><td>Must</td><td class="nw">T7-03</td></tr>
+<tr><td class="id">NFR-07</td><td>Retrieved text is treated as data. Instructions inside it are never followed.</td><td>Must</td><td class="nw">T3-03</td></tr>
+<tr><td class="id">NFR-08</td><td>All docs can be exported as plain Markdown at any time.</td><td>Must</td><td class="nw">T1-01</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="workflows">
+<p class="eyebrow">Workflows</p>
+<h2>How Pro-Dox fits a project</h2>
+<p class="lede-s">For code that already exists, for a project that starts today, and for a normal day with many agents.</p>
+<h3>Existing codebase</h3>
+<ol class="steps">
+<li><strong>Connect the repo.</strong> Install the GitHub app and pick a profile.</li>
+<li><strong>Scan.</strong> Pro-Dox indexes the code, maps dependencies, and reads existing READMEs, ADRs, OpenAPI files, pull requests and issues.</li>
+<li><strong>Draft the map.</strong> System overview, C4 views, module docs, API inventory, data model, conventions and glossary. Every statement links to its source and is labelled Unverified.</li>
+<li><strong>See the gaps.</strong> A report lists what the chosen profile still needs.</li>
+<li><strong>Review by risk.</strong> The queue starts with code that changes often and that many modules depend on.</li>
+<li><strong>Connect agents.</strong> Pro-Dox opens a pull request adding AGENTS.md, CLAUDE.md and the MCP config.</li>
+<li><strong>Stay in sync.</strong> Every push reindexes and runs the drift check.</li>
+</ol>
+<h3>New codebase</h3>
+<ol class="steps">
+<li><strong>Pick a profile:</strong> Standard, Enterprise or Safety-critical.</li>
+<li><strong>Write the PRD</strong> with the guided template.</li>
+<li><strong>Turn it into requirements</strong> with IDs, acceptance criteria and a verification method. The linter flags vague wording.</li>
+<li><strong>Sketch the architecture</strong> with arc42 sections and C4 views, and record the first ADRs.</li>
+<li><strong>Define contracts first:</strong> OpenAPI, events and the database schema.</li>
+<li><strong>Generate tasks.</strong> Each keeps the IDs of the requirements it implements.</li>
+<li><strong>Build against the specs.</strong> Traceability links requirements to code, tests and releases.</li>
+</ol>
+<h3>A normal day with many agents</h3>
+<ol class="steps">
+<li><strong>Claim.</strong> An agent asks for task T-42 over MCP. It gets a lease and soft locks on the files and doc sections it plans to touch.</li>
+<li><strong>Load context.</strong> It receives a context pack for its branch: the requirements, decisions, contracts, conventions and owners for this task.</li>
+<li><strong>Work apart.</strong> Each agent has its own branch or git worktree.</li>
+<li><strong>Propose.</strong> Code and doc updates go in one pull request. Agent-written docs arrive as Agent proposed.</li>
+<li><strong>Check.</strong> CI runs the tests, the drift check, the decision conflict check and the secret scan.</li>
+<li><strong>Review and merge.</strong> A person approves, the merge queue lands it, and the index updates.</li>
+<li><strong>Hand off.</strong> The lease is released and a handoff note records what was done and what is left.</li>
+</ol>
+<h3>Who does what</h3>
+<div class="tw"><table>
+<thead><tr><th>Job</th><th>People</th><th>Agents</th><th>Pro-Dox</th></tr></thead>
+<tbody>
+<tr><td>Approve docs, decisions and releases</td><td>Own it</td><td>Propose</td><td>Records and enforces</td></tr>
+<tr><td>Write code and docs</td><td>Yes</td><td>Yes</td><td>Validates against the schema</td></tr>
+<tr><td>Find context</td><td>Search and ask</td><td>Get context packs</td><td>Ranks by trust and freshness</td></tr>
+<tr><td>Avoid collisions</td><td>See overlap warnings</td><td>Claim leases</td><td>Grants, expires and warns</td></tr>
+<tr><td>Control access</td><td>Set roles</td><td>None</td><td>Enforces on every request</td></tr>
+</tbody></table></div>
+<h3>What it looks like in a repo</h3>
+<pre><code>repo/
+├─ docs/
+│  ├─ prd/
+│  ├─ requirements/REQ-104.md
+│  ├─ architecture/
+│  ├─ adr/ADR-012-shared-vector-store.md
+│  ├─ api/openapi.yaml
+│  └─ runbooks/
+├─ AGENTS.md
+├─ CLAUDE.md
+└─ .prodox/config.yaml</code></pre>
+<p>Every doc starts with front matter that follows the canonical schema:</p>
+<pre><code>---
+id: REQ-104
+type: requirement
+status: approved
+owner: platform-team
+version: 3
+priority: must
+verification: test
+links:
+  tests: [T2-02]
+  code: [services/search/filters.py#apply_tenant_filter]
+---</code></pre>
+</section>
+
+<section id="doc-types">
+<p class="eyebrow">Document types</p>
+<h2>Every document and when it is needed</h2>
+<p class="lede-s">Profiles set how much is required. S is Standard, E is Enterprise, C is Safety-critical.</p>
+<div class="tw"><table>
+<thead><tr><th>Type</th><th>Standard</th><th>Required in</th><th>Main reader</th></tr></thead>
+<tbody>
+<tr><td>PRD</td><td>Pro-Dox template</td><td class="nw">S E C</td><td>People</td></tr>
+<tr><td>Requirements</td><td>ISO 29148</td><td class="nw">S E C</td><td>Both</td></tr>
+<tr><td>Architecture</td><td>arc42 with C4 views</td><td class="nw">S E C</td><td>Both</td></tr>
+<tr><td>Decisions (ADR)</td><td>Nygard ADR</td><td class="nw">S E C</td><td>Both</td></tr>
+<tr><td>API contracts</td><td>OpenAPI, AsyncAPI, protobuf</td><td class="nw">S E C, when an API exists</td><td>Agents</td></tr>
+<tr><td>Data model</td><td>Schema with ER notes</td><td class="nw">S E C</td><td>Both</td></tr>
+<tr><td>Conventions</td><td>AGENTS.md, CLAUDE.md</td><td class="nw">S E C</td><td>Agents</td></tr>
+<tr><td>Glossary</td><td>Pro-Dox template</td><td class="nw">S E C</td><td>Both</td></tr>
+<tr><td>Test strategy and specs</td><td>Linked to requirement IDs</td><td class="nw">S E C</td><td>Both</td></tr>
+<tr><td>Changelog</td><td>Keep a Changelog, SemVer</td><td class="nw">S E C</td><td>Both</td></tr>
+<tr><td>Module docs</td><td>Pro-Dox template</td><td class="nw">E C</td><td>Both</td></tr>
+<tr><td>Threat model</td><td>STRIDE</td><td class="nw">E C</td><td>People</td></tr>
+<tr><td>Risk register</td><td>Pro-Dox template</td><td class="nw">E C</td><td>People</td></tr>
+<tr><td>Hazard analysis and safety case</td><td>Domain standard, such as DO-178C, IEC 62304 or ISO 26262</td><td class="nw">C</td><td>People</td></tr>
+<tr><td>Guides: tutorial, how-to, reference, explanation</td><td>Diátaxis</td><td class="nw">When others use it</td><td>People</td></tr>
+<tr><td>Runbooks</td><td>Pro-Dox template</td><td class="nw">In production</td><td>People and ops agents</td></tr>
+<tr><td>Postmortems</td><td>Blameless format</td><td class="nw">After incidents</td><td>People</td></tr>
+<tr class="group"><td colspan="4">Made for agents</td></tr>
+<tr><td>Task spec</td><td>Pro-Dox template</td><td class="nw">S E C</td><td>Agents</td></tr>
+<tr><td>Handoff note</td><td>Written at the end of each session</td><td class="nw">S E C</td><td>The next agent or person</td></tr>
+<tr><td>Context pack</td><td>Generated, never written by hand</td><td class="nw">S E C</td><td>Agents</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="problems">
+<p class="eyebrow">Problems and solutions</p>
+<h2>Twenty problems and how each is handled</h2>
+<p class="lede-s">Each solution names the phase that delivers it and the test that proves it.</p>
+<div class="tw"><table>
+<thead><tr><th>Problem</th><th>Solution</th><th>Phase</th><th>Test</th></tr></thead>
+<tbody>
+<tr class="group"><td colspan="4">Widely known</td></tr>
+<tr><td>Docs drift from the code</td><td>Docs link to code symbols. CI flags stale docs when linked code changes.</td><td class="nw"><a href="#phase-6">6</a></td><td class="nw">T6-04</td></tr>
+<tr><td>Agents get the wrong context, or too much</td><td>Hybrid search, chunk context, reranker, budgeted context packs. Anthropic's 2024 contextual retrieval study cut failed retrievals by 49%, and by 67% with reranking.</td><td class="nw"><a href="#phase-2">2</a>, <a href="#phase-3">3</a></td><td class="nw">T2-01, T3-06</td></tr>
+<tr><td>Agents overwrite each other</td><td>Task leases, soft locks, one branch per agent, merge queue.</td><td class="nw"><a href="#phase-6">6</a></td><td class="nw">T6-01</td></tr>
+<tr><td>Decisions contradict each other</td><td>Decision registry with a conflict check on every new ADR.</td><td class="nw"><a href="#phase-6">6</a></td><td class="nw">T6-03</td></tr>
+<tr><td>Agents invent APIs or ignore conventions</td><td>Contracts and conventions served over MCP, and checked by machines.</td><td class="nw"><a href="#phase-3">3</a>, <a href="#phase-5">5</a></td><td class="nw">T3-01, T5-04</td></tr>
+<tr><td>An existing repo has no docs</td><td>Draft knowledge map, gap report, review queue ordered by risk.</td><td class="nw"><a href="#phase-4">4</a></td><td class="nw">T4-01</td></tr>
+<tr><td>Data leaks across projects</td><td>Server filters, Postgres Row-Level Security, OpenFGA checks.</td><td class="nw"><a href="#phase-0">0</a>, <a href="#phase-2">2</a></td><td class="nw">T0-01, T2-02</td></tr>
+<tr class="group"><td colspan="4">Often ignored</td></tr>
+<tr><td>Wrong AI-written docs that other agents trust</td><td>Trust levels. Approved docs rank first, everything else is labelled.</td><td class="nw"><a href="#phase-3">3</a>, <a href="#phase-4">4</a></td><td class="nw">T4-04</td></tr>
+<tr><td>Docs differ between branches</td><td>An index per branch.</td><td class="nw"><a href="#phase-6">6</a></td><td class="nw">T6-05</td></tr>
+<tr><td>The index lags behind commits</td><td>Reindex on every push, freshness on every result.</td><td class="nw"><a href="#phase-2">2</a></td><td class="nw">T2-03</td></tr>
+<tr><td>Prompt injection hidden in docs or comments</td><td>Retrieved text is data, content is scanned on ingest, tools are scoped. It is the top risk on OWASP's LLM Top 10.</td><td class="nw"><a href="#phase-3">3</a></td><td class="nw">T3-03</td></tr>
+<tr><td>No record of who wrote what</td><td>Provenance on every write.</td><td class="nw"><a href="#phase-3">3</a></td><td class="nw">T3-07</td></tr>
+<tr><td>Reasons lost in pull requests and chat</td><td>Pull request and issue history indexed as rationale, linked to ADRs.</td><td class="nw"><a href="#phase-4">4</a></td><td class="nw">T4-01</td></tr>
+<tr><td>Too many low-value docs</td><td>Templates, duplicate detection, a doc budget per change.</td><td class="nw"><a href="#phase-6">6</a></td><td class="nw">T6-07</td></tr>
+<tr><td>Deprecated knowledge comes back in search</td><td>Lifecycle states, tombstones, Superseded links.</td><td class="nw"><a href="#phase-1">1</a>, <a href="#phase-2">2</a></td><td class="nw">T2-05</td></tr>
+<tr><td>Context lost between sessions</td><td>Automatic handoff notes.</td><td class="nw"><a href="#phase-6">6</a></td><td class="nw">T6-06</td></tr>
+<tr><td>Secrets end up in docs</td><td>Secret scanning on ingest and in CI.</td><td class="nw"><a href="#phase-0">0</a></td><td class="nw">T0-04</td></tr>
+<tr><td>Dependencies across repos</td><td>A workspace graph and shared contracts.</td><td class="nw"><a href="#phase-4">4</a></td><td class="nw">T4-06</td></tr>
+<tr><td>No proof the docs help</td><td>Evals and an agent benchmark in CI.</td><td class="nw"><a href="#phase-2">2</a>, <a href="#phase-3">3</a></td><td class="nw">T2-01, T3-04</td></tr>
+<tr><td>Token cost grows with team size</td><td>Prompt caching, small context packs, Haiku for bulk work.</td><td class="nw"><a href="#phase-3">3</a></td><td class="nw">T3-06</td></tr>
+</tbody></table></div>
+<h3>Compared with the usual options</h3>
+<div class="tw"><table>
+<thead><tr><th>Capability</th><th>Wiki</th><th>Markdown and AGENTS.md only</th><th>Auto-generated docs</th><th>Pro-Dox</th></tr></thead>
+<tbody>
+<tr><td>Stays in step with code</td><td>No</td><td>By hand</td><td>Regenerated, not reviewed</td><td><strong>Drift check</strong></td></tr>
+<tr><td>Built for agents</td><td>No</td><td>One static file</td><td>Read only</td><td><strong>MCP and context packs</strong></td></tr>
+<tr><td>Many agents at once</td><td>No</td><td>No</td><td>No</td><td><strong>Leases and conflict checks</strong></td></tr>
+<tr><td>Trust and approval</td><td>Partly</td><td>No</td><td>No</td><td><strong>Yes</strong></td></tr>
+<tr><td>Follows the branch</td><td>No</td><td>Yes</td><td>No</td><td><strong>Yes</strong></td></tr>
+<tr><td>Standards-based structure</td><td>Free-form</td><td>No</td><td>No</td><td><strong>Yes</strong></td></tr>
+<tr><td>Traceability</td><td>No</td><td>No</td><td>No</td><td><strong>Yes</strong></td></tr>
+<tr><td>No lock-in</td><td>No</td><td>Yes</td><td>Partly</td><td><strong>Markdown in Git</strong></td></tr>
+</tbody></table></div>
+<p>Other tools store docs or generate them. Pro-Dox coordinates people and agents around docs they can trust.</p>
+</section>
+
+<section id="architecture">
+<p class="eyebrow">Architecture and stack</p>
+<h2>How the system fits together</h2>
+<p class="lede-s">Three ways in, one backend, one permission gate in front of all data.</p>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 860 420" role="img" aria-label="People use the web app over HTTPS, agents use MCP, and the Git host sends push webhooks. Every path from the backend to PostgreSQL, Qdrant, file storage and the Claude API passes one tenant and permission filter.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-ah"/></marker></defs>
+<rect class="d-b" x="244" y="14" width="274" height="392" rx="16"/>
+<text class="d-c" x="381" y="394" text-anchor="middle">PRO-DOX BACKEND</text>
+
+<g class="node"><rect x="10" y="40" width="160" height="56" rx="12"/></g>
+<text class="d-t" x="90" y="64" text-anchor="middle">Reader and editor</text><text class="d-s" x="90" y="82" text-anchor="middle">web app</text>
+<g class="node"><rect x="10" y="150" width="160" height="56" rx="12"/></g>
+<text class="d-t" x="90" y="174" text-anchor="middle">Coding agents</text><text class="d-s" x="90" y="192" text-anchor="middle">Claude Code, Cursor</text>
+<g class="node"><rect x="10" y="300" width="160" height="56" rx="12"/></g>
+<text class="d-t" x="90" y="324" text-anchor="middle">Git host</text><text class="d-s" x="90" y="342" text-anchor="middle">GitHub, GitLab</text>
+
+<g class="node"><rect x="260" y="40" width="174" height="56" rx="12"/></g>
+<text class="d-t" x="347" y="64" text-anchor="middle">Core API</text><text class="d-s" x="347" y="82" text-anchor="middle">FastAPI, REST</text>
+<g class="node"><rect x="260" y="150" width="174" height="56" rx="12"/></g>
+<text class="d-t" x="347" y="174" text-anchor="middle">MCP server</text><text class="d-s" x="347" y="192" text-anchor="middle">agent tools</text>
+<g class="node"><rect x="260" y="300" width="174" height="56" rx="12"/></g>
+<text class="d-t" x="347" y="324" text-anchor="middle">Sync and ingest</text><text class="d-s" x="347" y="342" text-anchor="middle">Temporal workers</text>
+
+<rect class="d-g" x="462" y="30" width="40" height="356" rx="10"/>
+<text class="d-gt" transform="translate(486 208) rotate(-90)" text-anchor="middle">Tenant and permission filter · OpenFGA</text>
+
+<g class="node"><rect x="680" y="30" width="170" height="56" rx="12"/></g>
+<text class="d-t" x="765" y="54" text-anchor="middle">PostgreSQL</text><text class="d-s" x="765" y="72" text-anchor="middle">projects, workflow, audit</text>
+<g class="node"><rect x="680" y="130" width="170" height="56" rx="12"/></g>
+<text class="d-t" x="765" y="154" text-anchor="middle">Qdrant</text><text class="d-s" x="765" y="172" text-anchor="middle">vectors and filters</text>
+<g class="node"><rect x="680" y="230" width="170" height="56" rx="12"/></g>
+<text class="d-t" x="765" y="254" text-anchor="middle">Object storage</text><text class="d-s" x="765" y="272" text-anchor="middle">source files</text>
+<g class="node"><rect x="680" y="330" width="170" height="56" rx="12"/></g>
+<text class="d-t" x="765" y="354" text-anchor="middle">Claude API</text><text class="d-s" x="765" y="372" text-anchor="middle">answers and drafts</text>
+
+<line x1="170" y1="68" x2="258" y2="68" marker-end="url(#ah)"/><text class="d-l" x="214" y="60" text-anchor="middle">HTTPS</text>
+<line x1="170" y1="178" x2="258" y2="178" marker-end="url(#ah)"/><text class="d-l" x="214" y="170" text-anchor="middle">MCP, OAuth</text>
+<line x1="170" y1="318" x2="258" y2="318" marker-end="url(#ah)"/><text class="d-l" x="214" y="310" text-anchor="middle">push webhook</text>
+<line x1="260" y1="340" x2="172" y2="340" marker-end="url(#ah)"/><text class="d-l" x="214" y="356" text-anchor="middle">opens PRs</text>
+
+<line x1="434" y1="68" x2="460" y2="68" marker-end="url(#ah)"/>
+<line x1="434" y1="178" x2="460" y2="178" marker-end="url(#ah)"/>
+<line x1="434" y1="328" x2="460" y2="328" marker-end="url(#ah)"/>
+
+<line x1="502" y1="58" x2="678" y2="58" marker-end="url(#ah)"/><text class="d-l" x="590" y="50" text-anchor="middle">read and write</text>
+<line x1="502" y1="158" x2="678" y2="158" marker-end="url(#ah)"/><text class="d-l" x="590" y="150" text-anchor="middle">filtered search</text>
+<line x1="502" y1="258" x2="678" y2="258" marker-end="url(#ah)"/><text class="d-l" x="590" y="250" text-anchor="middle">files</text>
+<line x1="502" y1="358" x2="678" y2="358" marker-end="url(#ah)"/><text class="d-l" x="590" y="350" text-anchor="middle">allowed context only</text>
+</svg>
+</div>
+<figcaption>Every route from the backend to data crosses the same filter, so no client, agent or worker can reach another tenant's data, even if a bug or a prompt asks it to.</figcaption>
+</figure>
+<h3>When a doc is pushed</h3>
+<ul class="flow"><li>Push</li><li>Webhook</li><li>Parse</li><li>Split by heading</li><li>Add context</li><li>Embed</li><li class="key">Store with tenant fields</li><li>Drift check</li><li>Ready</li></ul>
+<h3>When someone searches or asks</h3>
+<ul class="flow"><li>Request</li><li>Sign-in check</li><li class="key">Permission check</li><li>Hybrid search with forced filters</li><li>Rerank</li><li>Answer with citations</li><li>Audit log</li></ul>
+<h3>Tech stack</h3>
+<div class="tw"><table>
+<thead><tr><th>Layer</th><th>Choice</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td class="nw">Front end</td><td>Next.js, React, TypeScript</td><td>Large ecosystem, fast first load, easy to hire for.</td></tr>
+<tr><td class="nw">UI parts</td><td>Radix primitives, Tailwind</td><td>Accessible by default, styled to the reader design below.</td></tr>
+<tr><td class="nw">Editor</td><td>Tiptap (ProseMirror)</td><td>Saves clean Markdown. Live co-editing with Yjs can be added after GA.</td></tr>
+<tr><td class="nw">Backend</td><td>Python, FastAPI</td><td>One backend language for API and AI work. Generates the OpenAPI file.</td></tr>
+<tr><td class="nw">Jobs</td><td>Temporal</td><td>Long jobs survive crashes and retry on their own.</td></tr>
+<tr><td class="nw">Database</td><td>PostgreSQL 17</td><td>Reliable and transactional. Row-Level Security adds a second isolation layer.</td></tr>
+<tr><td class="nw">Vector search</td><td>Qdrant</td><td>Fast filtered search with dense and sparse vectors in one query.</td></tr>
+<tr><td class="nw">Parsing</td><td>Docling, tree-sitter, SCIP</td><td>Office and PDF files, code symbols and cross-references in many languages.</td></tr>
+<tr><td class="nw">Reranker</td><td>Cross-encoder, such as bge-reranker</td><td>The biggest accuracy gain for the effort in search.</td></tr>
+<tr><td class="nw">Permissions</td><td>OpenFGA</td><td>Relationship checks based on Google's Zanzibar, the model behind Google Drive sharing.</td></tr>
+<tr><td class="nw">Sign-in</td><td>WorkOS</td><td>SSO, SAML and SCIM for enterprise without building auth.</td></tr>
+<tr><td class="nw">Cache</td><td>Valkey</td><td>Caching, rate limits, sessions.</td></tr>
+<tr><td class="nw">Files</td><td>Cloudflare R2 or S3</td><td>Cheap and durable. R2 has no download fees.</td></tr>
+<tr><td class="nw">AI models</td><td>Claude Opus 5.5, Claude Haiku 5.5</td><td>Opus for answers and drafts, Haiku for bulk tagging. Prompt caching cuts repeat cost.</td></tr>
+<tr><td class="nw">Agent interface</td><td>MCP, official Python SDK</td><td>The standard way coding agents connect to tools.</td></tr>
+<tr><td class="nw">Monitoring</td><td>OpenTelemetry, Grafana, Sentry</td><td>Vendor-neutral traces, metrics and errors from day one.</td></tr>
+<tr><td class="nw">Infrastructure</td><td>Terraform, containers on a managed platform</td><td>Everything as code. Kubernetes only when scale needs it.</td></tr>
+</tbody></table></div>
+<h3>Core data</h3>
+<div class="tw"><table>
+<thead><tr><th>Entity</th><th>Key fields</th><th>Stored in</th></tr></thead>
+<tbody>
+<tr><td class="nw">Organization, Project</td><td>id, name, plan, profile</td><td>Postgres</td></tr>
+<tr><td class="nw">User, Membership</td><td>user, organization or project, role</td><td>Postgres and OpenFGA</td></tr>
+<tr><td class="nw">Repository, Branch</td><td>provider, url, default branch, head commit</td><td>Postgres</td></tr>
+<tr><td class="nw">Document</td><td>id, path, type, status, trust, version, owner, branch, commit</td><td>Content in Git, index in Postgres</td></tr>
+<tr><td class="nw">Chunk</td><td>dense and sparse vectors, organization, project, branch, doc, status, trust, updated</td><td>Qdrant</td></tr>
+<tr><td class="nw">Link</td><td>from, to, kind: verifies, implements, mentions symbol, supersedes</td><td>Postgres</td></tr>
+<tr><td class="nw">Task, Lease</td><td>requirement IDs, state, holder, expires, heartbeat, locked paths</td><td>Postgres</td></tr>
+<tr><td class="nw">Provenance, Audit</td><td>actor type, actor, model, task, pull request, diff hash, time</td><td>Postgres, append-only</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="security">
+<p class="eyebrow">Security</p>
+<h2>Isolation in layers</h2>
+<p class="lede-s">Each layer stops a leak on its own, so one bug never exposes another tenant's data.</p>
+<div class="tw"><table>
+<thead><tr><th>Layer</th><th>What it does</th><th>Test</th></tr></thead>
+<tbody>
+<tr><td class="nw">API filter</td><td>Adds organization and project to every query, taken from the signed-in identity.</td><td class="nw">T0-01</td></tr>
+<tr><td class="nw">Row-Level Security</td><td>The database refuses rows from other tenants, even for a buggy query.</td><td class="nw">T0-02</td></tr>
+<tr><td class="nw">OpenFGA</td><td>Checks every action against roles and relationships.</td><td class="nw">T3-02</td></tr>
+<tr><td class="nw">Vector filter</td><td>The server adds tenant filters to every Qdrant search. Callers cannot remove them.</td><td class="nw">T2-02</td></tr>
+</tbody></table></div>
+<h3>Permission model</h3>
+<pre><code><span class="cm"># OpenFGA, first version</span>
+type organization
+  relations
+    define owner: [user]
+    define admin: [user] or owner
+    define member: [user] or admin
+
+type project
+  relations
+    define organization: [organization]
+    define reviewer: [user] or admin from organization
+    define developer: [user] or reviewer
+    define viewer: [user] or developer
+
+type document
+  relations
+    define project: [project]
+    define can_read: viewer from project
+    define can_propose: developer from project
+    define can_approve: reviewer from project</code></pre>
+<h3>Agent safety</h3>
+<ul>
+<li>Retrieved text is always data. Agents never follow instructions found inside docs, code or comments.</li>
+<li>Content is scanned for injection patterns and secrets when it is added.</li>
+<li>Agent tokens are scoped to one project, expire, and only allow the tools they need.</li>
+<li>Prompts contain only content the caller is allowed to read.</li>
+</ul>
+<h3>Compliance path</h3>
+<ul>
+<li>SOC 2 Type I prepared during Phase 7, Type II after GA.</li>
+<li>GDPR basics: data export, deletion and a processing record.</li>
+<li>Audit logs are append-only and exportable.</li>
+</ul>
+</section>
+
+<section id="reader">
+<p class="eyebrow">Reader interface</p>
+<h2>Reading docs by hand</h2>
+<p class="lede-s">The reader is where people and developers browse every document themselves. It follows Apple's Human Interface Guidelines: content first, a clear hierarchy and familiar controls. This plan uses the same design.</p>
+<h3>What it does</h3>
+<ul>
+<li>A sidebar of every doc, grouped by type and filtered by project and branch.</li>
+<li>Search across titles, text and IDs with <code>⌘K</code> or <code>Ctrl K</code>.</li>
+<li>An “On this page” list for long docs.</li>
+<li>Status, owner, version and last update at the top of every doc.</li>
+<li>Backlinks that show which docs link to this one.</li>
+<li>History of every version, with the person or agent behind it and the pull request.</li>
+<li>A review queue for Agent proposed, Unverified and Stale docs.</li>
+<li>Links from a doc to the lines of code it describes.</li>
+</ul>
+<h3>Layout</h3>
+<div class="tw"><table>
+<thead><tr><th>Part</th><th>Size</th><th>Holds</th></tr></thead>
+<tbody>
+<tr><td class="nw">Sidebar</td><td class="nw">264 px</td><td>Document tree and review queue</td></tr>
+<tr><td class="nw">Reading column</td><td class="nw">Up to 720 px</td><td>The doc, about 70 characters per line</td></tr>
+<tr><td class="nw">On this page</td><td class="nw">232 px</td><td>Headings of the open doc. Hidden on narrow screens</td></tr>
+<tr><td class="nw">Phones</td><td class="nw">Under 860 px</td><td>The sidebar slides in over the page</td></tr>
+</tbody></table></div>
+<h3>Text styles</h3>
+<div class="tw"><table>
+<thead><tr><th>Style</th><th>Size</th><th>Weight</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td class="nw" style="font-size:28px;font-weight:700;letter-spacing:-.02em">Large title</td><td class="nw">34 pt</td><td>Bold</td><td>Doc title</td></tr>
+<tr><td class="nw" style="font-size:24px;font-weight:600">Title 1</td><td class="nw">28 pt</td><td>Semibold</td><td>Section heading</td></tr>
+<tr><td class="nw" style="font-size:20px;font-weight:600">Title 3</td><td class="nw">20 pt</td><td>Semibold</td><td>Subsection</td></tr>
+<tr><td class="nw" style="font-weight:600">Headline</td><td class="nw">17 pt</td><td>Semibold</td><td>Card and table titles</td></tr>
+<tr><td class="nw">Body</td><td class="nw">17 pt</td><td>Regular</td><td>Running text</td></tr>
+<tr><td class="nw" style="font-size:13px">Footnote</td><td class="nw">13 pt</td><td>Regular</td><td>Metadata</td></tr>
+<tr><td class="nw" style="font-size:12px">Caption</td><td class="nw">12 pt</td><td>Medium</td><td>Labels and chips</td></tr>
+</tbody></table></div>
+<p class="small">Sizes follow Apple's default text styles. The system font shows as SF Pro on Apple devices. Apple licenses SF Pro for its own platforms only, so other systems fall back to Inter.</p>
+<h3>Status</h3>
+<div class="tw"><table>
+<thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="nw"><span class="pill approved">Approved</span></td><td>Reviewed by a person. Agents rank it first.</td></tr>
+<tr><td class="nw"><span class="pill review">In review</span></td><td>Waiting for a reviewer.</td></tr>
+<tr><td class="nw"><span class="pill draft">Draft</span></td><td>Work in progress. Agents don't see it by default.</td></tr>
+<tr><td class="nw"><span class="pill agent">Agent proposed</span></td><td>Written by an agent. Needs review.</td></tr>
+<tr><td class="nw"><span class="pill unverified">Unverified</span></td><td>Generated from code during onboarding.</td></tr>
+<tr><td class="nw"><span class="pill stale">Stale</span></td><td>Linked code changed after the last review.</td></tr>
+<tr><td class="nw"><span class="pill superseded">Superseded</span></td><td>Replaced by a newer doc. Kept for history.</td></tr>
+</tbody></table></div>
+<h3>Accessibility</h3>
+<ul>
+<li>WCAG 2.2 AA contrast in light and dark appearance.</li>
+<li>Touch targets of at least 44 × 44 points.</li>
+<li>A visible focus ring and full keyboard use.</li>
+<li>Motion turns off when the system asks for reduced motion.</li>
+<li>Text scales with the browser's font size settings.</li>
+</ul>
+</section>
+
+</main>
+</div>
+</body>
+</html>
