@@ -67,6 +67,8 @@ export interface DocSummary {
   confidence: number | null;
   pr_ref: string | null;
   updated_at: string;
+  excerpt?: string;
+  words?: number;
 }
 
 export interface DocDetail extends DocSummary {
@@ -97,7 +99,23 @@ export interface SearchHit {
   heading_path?: string[];
   anchor?: string;
   cite?: string;
+  why?: SearchWhy;
 }
+
+export interface SearchWhy { keyword_rank: number | null; meaning_rank: number | null; reranked: boolean; trust_boost: number; exact_id: boolean }
+export interface PackItem { n: number; doc_id: string; title: string; heading_path: string[]; anchor: string; cite: string; path: string; status: string; trust: string; text: string; truncated: boolean; tokens: number; siblings: string[]; parent: { heading: string; anchor: string; summary: string } | null }
+export interface AnswerContext { query: string; branch: string; items: PackItem[]; used_tokens: number; omitted: string[] }
+export type AgentClient = "claude" | "cursor" | "antigravity" | "other";
+export interface McpConfig { token_id: string; expires_at: number | null; server_name: string; client: AgentClient; language: "shell" | "json"; snippet: string; where: string; steps: string[] }
+export interface AgentConnection { token_id: string; label: string; client: string | null; created_at: string; last_used_at: string | null; last_tool: string | null; expires_at: number | null }
+export interface AgentConnections { can_manage: boolean; uv_found: boolean; connections: AgentConnection[] }
+export const getAnswerContext = (pid: string, q: string, branch?: string, k = 6) =>
+  api<AnswerContext>(`/api/projects/${pid}/answer-context?${new URLSearchParams({ q, k: String(k), ...(branch ? { branch } : {}) })}`);
+export const searchExplained = (pid: string, q: string, branch?: string, k = 8) =>
+  api<{ query: string; branch: string; results: SearchHit[] }>(`/api/projects/${pid}/search?${new URLSearchParams({ q, k: String(k), explain: "true", ...(branch ? { branch } : {}) })}`);
+export const createMcpConfig = (pid: string, client: AgentClient) => api<McpConfig>(`/api/projects/${pid}/mcp-config`, { method: "POST", body: { client } });
+export const listAgentConnections = (pid: string) => api<AgentConnections>(`/api/projects/${pid}/agent-connections`);
+export const disconnectAgent = (pid: string, tokenId: string) => api<{ revoked: boolean }>(`/api/projects/${pid}/agent-connections/${encodeURIComponent(tokenId)}`, { method: "DELETE" });
 
 /** A hit tagged with the project it came from (home search spans every visible project). */
 export interface ProjectHit extends SearchHit {

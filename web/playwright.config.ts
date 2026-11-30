@@ -17,6 +17,7 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${webPort}`,
     channel: "chromium",
     trace: "retain-on-failure",
+    reducedMotion: "reduce",
   },
   // A production build: Lighthouse performance on `next dev` means nothing.
   webServer: {
