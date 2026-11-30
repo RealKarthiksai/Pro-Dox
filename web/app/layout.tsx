@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
   title: "Pro-Dox",
@@ -16,11 +17,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
-        <TooltipProvider>{children}</TooltipProvider>
-        <Toaster position="top-center" closeButton />
+        <div aria-hidden="true" className="bg-dots pointer-events-none fixed inset-x-0 top-0 -z-10 h-[28rem]" />
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
