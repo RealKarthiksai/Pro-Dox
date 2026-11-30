@@ -367,17 +367,26 @@ def do_search(q: str = Query(min_length=1, max_length=500), branch: str | None =
               include_drafts: bool = False, include_history: bool = False, type: str | None = None,
               path_prefix: str | None = None, owner: str | None = None, tags: str | None = None,
               audience: str | None = None, language: str | None = None, version: str | None = None,
+              explain: bool = False,
               ctx: Ctx = Depends(project_ctx), conn: Conn = Depends(get_conn)) -> dict[str, Any]:
     require(ctx, "read")
     branch = branch or auth.get_project(conn, ctx)["default_branch"]
     filters = search.SearchFilters(type, path_prefix, owner, _csv(tags), _csv(audience), language, _csv(version))
     return {"query": q, "branch": branch,
-            "results": search.search(conn, ctx, q, branch, k, include_drafts, include_history, filters)}
+            "results": search.search(conn, ctx, q, branch, k, include_drafts, include_history, filters, explain=explain)}
 
 
 @router.post(P + "/ask")
 def ask(body: AskBody, ctx: Ctx = Depends(project_ctx), conn: Conn = Depends(get_conn)) -> dict[str, Any]:
     return ai.answer(conn, ctx, body.question, body.branch)
+
+
+@router.get(P + "/answer-context")
+def answer_context(q: str = Query(min_length=1, max_length=500), k: int = Query(6, ge=1, le=20),
+                   budget: int = Query(3000, ge=200, le=100_000), branch: str | None = None,
+                   ctx: Ctx = Depends(project_ctx), conn: Conn = Depends(get_conn)) -> dict[str, Any]:
+    require(ctx, "read")
+    return search.section_pack(conn, ctx, q, branch or auth.get_project(conn, ctx)["default_branch"], k, budget)
 
 
 @router.get(P + "/review-queue")
