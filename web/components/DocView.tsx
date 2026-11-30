@@ -97,15 +97,17 @@ export function DocView({ projectId, projectName, doc, canPropose, canTransition
         </DialogContent>
       </Dialog>
 
-      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
-        <ol className="flex flex-wrap items-center gap-1">
-          <li><Link href={`/p/${projectId}`} className="text-muted-foreground hover:text-foreground">{projectName}</Link></li>
-          <li aria-hidden="true"><ChevronRight className="size-3.5" /></li>
-          <li>{plain ? doc.path : TYPE_LABELS[doc.type] ?? doc.type}</li>
-          <li aria-hidden="true"><ChevronRight className="size-3.5" /></li>
-          <li aria-current="page" className="text-foreground">{doc.title}</li>
-        </ol>
-      </nav>
+      {!plain && (
+        <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
+          <ol className="flex flex-wrap items-center gap-1">
+            <li><Link href={`/p/${projectId}`} className="text-muted-foreground hover:text-foreground">{projectName}</Link></li>
+            <li aria-hidden="true"><ChevronRight className="size-3.5" /></li>
+            <li>{TYPE_LABELS[doc.type] ?? doc.type}</li>
+            <li aria-hidden="true"><ChevronRight className="size-3.5" /></li>
+            <li aria-current="page" className="text-foreground">{doc.title}</li>
+          </ol>
+        </nav>
+      )}
 
       <header className="space-y-3">
         <h1 className="doc-title text-3xl font-bold tracking-tight sm:text-4xl">{doc.title}</h1>
@@ -207,8 +209,11 @@ export function DocView({ projectId, projectName, doc, canPropose, canTransition
         </section>
       )}
 
-      <section className="mt-12">
-        <h2 className="mb-3 text-lg font-semibold">History</h2>
+      <details className="group mt-12">
+        <summary className="mb-3 flex cursor-pointer list-none items-center gap-2 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+          <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground transition-transform group-open:rotate-90" />
+          History ({doc.history.length})
+        </summary>
         <ul className="divide-y rounded-xl border text-sm">
           {doc.history.map((h, i) => (
             <li key={i} className="flex flex-wrap justify-between gap-2 px-4 py-3">
@@ -221,7 +226,7 @@ export function DocView({ projectId, projectName, doc, canPropose, canTransition
           ))}
           {doc.history.length === 0 && <li className="px-4 py-3 text-muted-foreground">No changes recorded yet.</li>}
         </ul>
-      </section>
+      </details>
     </article>
   );
 }

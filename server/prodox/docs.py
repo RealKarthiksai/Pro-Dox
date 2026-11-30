@@ -21,12 +21,44 @@ def _hidden_statuses(ctx: Ctx) -> tuple[str, ...]:
     return ("draft",) if ctx.actor_type == "agent" else ()
 
 
+_FENCE = re.compile(r"^\s*(```|~~~)")
+_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+_SKIP_LINE = re.compile(r"^\s*(#|<|\||!\[|\[!\[)")
+
+
+def _excerpt(body: str, limit: int = 180) -> str:
+    """First plain paragraph of a Markdown file, for the doc cards. Never calls a model."""
+    lines = body.splitlines()
+    if lines and lines[0].strip() == "---":
+        end = next((i for i, ln in enumerate(lines[1:], 1) if ln.strip() == "---"), None)
+        lines = lines[end + 1:] if end else lines
+    para: list[str] = []
+    in_fence = False
+    for line in lines:
+        if _FENCE.match(line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if not line.strip() or _SKIP_LINE.match(line):
+            if para:
+                break
+            continue
+        para.append(line.strip())
+    text = re.sub(r"[*_`]", "", _LINK.sub(r"\1", " ".join(para)))
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0] if " " in text[:limit] else text[:limit]
+    return cut.rstrip(" ,;:.") + "..."
+
+
 def list_docs(
     conn: Conn, ctx: Ctx, branch: str | None = None, status: str | None = None, type_: str | None = None
 ) -> list[dict[str, Any]]:
     require(ctx, "read")
     branch = branch or auth.get_project(conn, ctx)["default_branch"]
-    sql, args = f"SELECT {', '.join(LIST_COLUMNS)} FROM t_docs WHERE branch = ? AND tombstoned = 0", [branch]
+    sql, args = f"SELECT {', '.join(LIST_COLUMNS)}, body FROM t_docs WHERE branch = ? AND tombstoned = 0", [branch]
     if status:
         sql, args = sql + " AND status = ?", [*args, status]
     if type_:
@@ -36,6 +68,10 @@ def list_docs(
     for r in db.rows(conn, sql + " ORDER BY type, doc_id", args):
         if r["status"] in hidden:
             continue
+        body = r.pop("body") or ""
+        if ctx.actor_type == "agent":
+            body = redact_injection(body)
+        r["excerpt"], r["words"] = _excerpt(body), len(body.split())
         r["stale"], r["blocked"] = bool(r["stale"]), bool(r["blocked"])
         out.append(r)
     return out
