@@ -1,6 +1,6 @@
 "use client";
 
-import { KeyRound, LogOut, Settings, UserRound } from "lucide-react";
+import { CircleHelp, KeyRound, LogOut, Settings, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -71,11 +71,13 @@ function SetPasswordDialog({ open, onOpenChange }: { open: boolean; onOpenChange
   );
 }
 
-/** The signed-in person's menu: who they are, set a password, sign out. */
+/** The signed-in person's menu: who they are, set a password, how it works, settings, sign out. */
 export function AccountMenu({ actor, name: shownName, isPerson }: { actor: string; name?: string | null; isPerson: boolean }) {
   const router = useRouter();
   const [passwordOpen, setPasswordOpen] = useState(false);
   const name = displayName(shownName || actor);
+  // GitHub sign-ins have no Pro-Dox password to set.
+  const viaGitHub = actor.endsWith("@users.noreply.github.com");
 
   const leave = async () => {
     await signOut().catch(() => undefined);
@@ -97,11 +99,14 @@ export function AccountMenu({ actor, name: shownName, isPerson }: { actor: strin
             </DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          {isPerson && (
+          {isPerson && !viaGitHub && (
             <DropdownMenuItem onClick={() => setPasswordOpen(true)}>
               <KeyRound aria-hidden="true" /> Set password
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem onClick={() => router.push("/how-it-works")}>
+            <CircleHelp aria-hidden="true" /> How it works
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => router.push("/settings")}>
             <Settings aria-hidden="true" /> Settings
           </DropdownMenuItem>

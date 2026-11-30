@@ -115,6 +115,8 @@ _ADDED_COLUMNS = (
     ("proposals", "published_url", "TEXT"),
     ("proposals", "replaces", "TEXT"),
     ("projects", "default_format", "TEXT"),
+    ("tokens", "last_used_at", "TEXT"),
+    ("tokens", "last_tool", "TEXT"),
 )
 
 

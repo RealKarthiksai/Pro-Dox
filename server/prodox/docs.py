@@ -4,7 +4,9 @@ from __future__ import annotations
 import io
 import json
 import re
+import threading
 import zipfile
+from collections import OrderedDict
 from typing import Any
 
 from . import auth, db
@@ -21,12 +23,88 @@ def _hidden_statuses(ctx: Ctx) -> tuple[str, ...]:
     return ("draft",) if ctx.actor_type == "agent" else ()
 
 
+_FENCE = re.compile(r"^\s*(```|~~~)")
+_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+_SKIP_LINE = re.compile(r"^\s*(#|<|\||!\[|\[!\[)")
+_CODE_SPAN = re.compile(r"`([^`]+)`")
+# Paired underscores that wrap words (_like this_), not the ones in identifiers (my_var, _private, __init__).
+_EMPHASIS_UNDERSCORE = re.compile(
+    r"(?<!\w)(?!__[a-z0-9_]+__(?!\w))(_{1,3})(?=\S)((?:(?!\s_).){1,500}?)(?<=\S)\1(?!\w)")
+_SUMMARY_CACHE_MAX = 4096
+# (org, project, body_hash, blocked, redacted) -> (excerpt, words). Bodies are re-read only for documents not seen before.
+_SummaryKey = tuple[str | None, str | None, str, bool, bool]
+_summaries: OrderedDict[_SummaryKey, tuple[str, int]] = OrderedDict()
+_summaries_lock = threading.Lock()
+
+
+def _excerpt(body: str, limit: int = 180) -> str:
+    """First plain paragraph of a Markdown file, for the doc cards. Never calls a model."""
+    lines = body.splitlines()
+    if lines and lines[0].strip() == "---":
+        end = next((i for i, ln in enumerate(lines[1:], 1) if ln.strip() == "---"), None)
+        lines = lines[end + 1:] if end else lines
+    para: list[str] = []
+    in_fence = False
+    for line in lines:
+        if _FENCE.match(line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if not line.strip() or _SKIP_LINE.match(line):
+            if para:
+                break
+            continue
+        para.append(line.strip())
+    text = _LINK.sub(r"\1", " ".join(para).replace("\0", ""))
+    # Code spans are set aside (as NUL marks) so the emphasis markers inside them stay.
+    code = iter(_CODE_SPAN.findall(text))
+    text = _CODE_SPAN.sub("\0", text).replace("`", "").replace("*", "")
+    text = re.sub("\0", lambda _: next(code), _EMPHASIS_UNDERSCORE.sub(r"\2", text))
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0] if " " in text[:limit] else text[:limit]
+    return cut.rstrip(" ,;:.") + "..."
+
+
+def _summaries_for(conn: Conn, ctx: Ctx, branch: str, rows: list[dict[str, Any]]) -> None:
+    """Add `excerpt` and `words` to each row, reading a body only when its content hasn't been summarised yet."""
+    redact, hidden = ctx.actor_type == "agent", _hidden_statuses(ctx)
+
+    def key_of(r: dict[str, Any]) -> _SummaryKey:
+        return (conn.org, conn.project, r["body_hash"], bool(r["blocked"]), redact)
+
+    keys = {r["doc_id"]: key_of(r) for r in rows}
+    with _summaries_lock:
+        found = {doc_id: _summaries[k] for doc_id, k in keys.items() if k in _summaries}
+        for doc_id in found:
+            _summaries.move_to_end(keys[doc_id])
+    missing = [doc_id for doc_id in keys if doc_id not in found]
+    if missing:
+        marks = ",".join("?" * len(missing))
+        # A write may land between the listing and this read, so the key comes from the row the body came from.
+        fresh = db.rows(conn, "SELECT doc_id, status, body_hash, blocked, body FROM t_docs "
+                        f"WHERE branch = ? AND tombstoned = 0 AND doc_id IN ({marks})", [branch, *missing])
+        with _summaries_lock:
+            for r in fresh:
+                if r["status"] in hidden:
+                    continue
+                body = redact_injection(r["body"]) if redact else r["body"]
+                found[r["doc_id"]] = _summaries[key_of(r)] = (_excerpt(body), len(body.split()))
+            while len(_summaries) > _SUMMARY_CACHE_MAX:
+                _summaries.popitem(last=False)
+    for r in rows:
+        r["excerpt"], r["words"] = found.get(r["doc_id"], ("", 0))
+        del r["body_hash"]
+
+
 def list_docs(
     conn: Conn, ctx: Ctx, branch: str | None = None, status: str | None = None, type_: str | None = None
 ) -> list[dict[str, Any]]:
     require(ctx, "read")
     branch = branch or auth.get_project(conn, ctx)["default_branch"]
-    sql, args = f"SELECT {', '.join(LIST_COLUMNS)} FROM t_docs WHERE branch = ? AND tombstoned = 0", [branch]
+    sql, args = f"SELECT {', '.join(LIST_COLUMNS)}, body_hash FROM t_docs WHERE branch = ? AND tombstoned = 0", [branch]
     if status:
         sql, args = sql + " AND status = ?", [*args, status]
     if type_:
@@ -38,6 +116,7 @@ def list_docs(
             continue
         r["stale"], r["blocked"] = bool(r["stale"]), bool(r["blocked"])
         out.append(r)
+    _summaries_for(conn, ctx, branch, out)
     return out
 
 

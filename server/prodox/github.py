@@ -24,7 +24,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
-from . import auth, db, importer, ingest
+from . import auth, db, ingest
 from .accounts import _SESSION_DAYS, hash_password
 from .auth import Ctx, TokenRow, get_conn, project_ctx, require, token_row
 from .config import Settings
@@ -254,7 +254,7 @@ def _safe_name(value: str) -> str:
 def _open_project(
     conn: Conn, request: Request, tok: TokenRow, name: str, repo_dir: Path, github_repo: str | None,
 ) -> dict[str, Any]:
-    """Register a bare clone as a plain-Markdown project and start the import job."""
+    """Register a bare clone as a plain-Markdown project and start the sync job (no generated docs)."""
     ctx = auth.org_ctx(conn, tok)
     git = LocalGit(repo_dir)
     with db.tx(conn):
@@ -263,7 +263,7 @@ def _open_project(
         auth.add_project_member(conn, tok.org_id, proj["id"], tok.user_id, "reviewer")
     pctx = auth.resolve_ctx(conn, tok, proj["id"])
     db.set_tenant(conn, pctx.org_id, pctx.project_id)
-    job = request.app.state.jobs.submit(conn, pctx, "import", lambda c, cx: importer.import_project(c, cx, None))
+    job = request.app.state.jobs.submit(conn, pctx, "sync", lambda c, cx: ingest.sync_project(c, cx, None))
     return {"project_id": proj["id"], "job_id": job["id"]}
 
 

@@ -594,7 +594,7 @@ def _links_for(conn: Conn, branch: str, doc_ids: list[str]) -> dict[str, list[di
 def search(
     conn: Conn, ctx: Ctx, q: str, branch: str = "main", k: int = 8,
     include_drafts: bool = False, include_history: bool = False,
-    filters: SearchFilters | None = None, rerank_mode: str | None = None,
+    filters: SearchFilters | None = None, rerank_mode: str | None = None, explain: bool = False,
 ) -> list[dict[str, Any]]:
     index = _load_index(conn, ctx, branch)
     if not index.metas or not q.strip():
@@ -613,14 +613,18 @@ def search(
         log.warning("query embedding failed (%s); ranking with BM25 only", type(exc).__name__)
         dense = np.zeros(len(index.metas), np.float32)
     fused: dict[int, float] = {}
-    for scores, floor in ((index.bm25(q_tokens), 0.0), (dense, embedder.min_score)):
+    ranks: tuple[dict[int, int], dict[int, int]] = ({}, {})  # per-list rank of each chunk, for explain
+    for list_idx, (scores, floor) in enumerate(((index.bm25(q_tokens), 0.0), (dense, embedder.min_score))):
         for rank, i in enumerate(_rank(scores, mask, floor), start=1):
+            ranks[list_idx][i] = rank
             fused[i] = fused.get(i, 0.0) + 1.0 / (RRF_K + rank)
 
     top = sorted(fused.items(), key=lambda kv: -kv[1])[:CANDIDATES]
+    top_ids = {i for i, _ in top}
     fused.update(zip((i for i, _ in top), rerank(q, top, index.metas, rerank_mode or conn.settings.reranker)))
 
     best: dict[str, tuple[float, int]] = {}
+    boosts: dict[int, float] = {}
     for i, score in fused.items():
         meta = index.metas[i]
         boost = STATUS_BOOST.get(meta["status"], 1.0)
@@ -629,6 +633,7 @@ def search(
         if meta["stale"]:
             boost *= STALE_BOOST
         final = score * boost
+        boosts[i] = boost
         cur = best.get(meta["doc_id"])
         if cur is None or final > cur[0]:
             best[meta["doc_id"]] = (final, i)
@@ -661,6 +666,11 @@ def search(
             "commit": meta["commit_sha"], "score": round(float(score), 6), "flags": flags,
             **_structure(index, meta), "links": links[doc_id], "cite": _cite(meta, _path_of(meta)),
         })
+        if explain:
+            results[-1]["why"] = {
+                "keyword_rank": ranks[0].get(i), "meaning_rank": ranks[1].get(i), "reranked": i in top_ids,
+                "trust_boost": round(boosts.get(i, 1.0), 3), "exact_id": doc_id in exact,
+            }
     return results
 
 

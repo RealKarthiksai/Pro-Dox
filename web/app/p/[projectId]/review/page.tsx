@@ -117,7 +117,7 @@ function Queue({ project, branch }: ShellData) {
         <p className="mt-1 text-muted-foreground">Suggested edits and new pages wait here until a reviewer approves them. Most important first.</p>
       </div>
       {canChangeSettings && (
-        <label className="flex items-start gap-3 rounded-lg border p-4 text-sm">
+        <label className="flex items-start gap-3 rounded-xl border bg-muted/30 p-4 text-sm">
           <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={requireApproval} onChange={(e) => toggleApproval(e.target.checked)} />
           <span>
             <span className="block font-medium">A person must approve AI and imported changes</span>
@@ -141,7 +141,7 @@ function Queue({ project, branch }: ShellData) {
             const shown = open?.id === item.id ? open : null;
             return (
               <li key={key}>
-                <Card className="review-card" data-doc={item.doc_id}>
+                <Card className="review-card shadow-sm transition-shadow hover:shadow-md" data-doc={item.doc_id}>
                   <CardHeader>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <CardTitle><h2 className="text-lg">{item.title}{item.title !== item.doc_id && <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">{item.doc_id}</span>}</h2></CardTitle>

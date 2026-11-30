@@ -16,14 +16,14 @@ const NAV = [
 export function AppHeader({ left, children, right, below }: { left?: ReactNode; children?: ReactNode; right?: ReactNode; below?: ReactNode }) {
   const pathname = usePathname();
   return (
-    <header className="sticky top-0 z-30 border-b bg-background/70 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b bg-background">
       <div className="flex h-14 items-center gap-2 px-3 md:px-4">
         {left}
-        <Link href="/home" className="flex items-center gap-2 font-bold text-foreground">
+        <Link href="/home" aria-label="Pro-Dox home" className="flex size-11 items-center justify-center gap-2 font-bold text-foreground sm:size-auto">
           <BookOpenText aria-hidden="true" className="size-5 text-primary" />
           <span className="hidden sm:inline">Pro-Dox</span>
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" className={cn("items-center gap-1", children ? "hidden md:flex" : "flex")}>
           {NAV.map((item) => {
             const active = item.active(pathname);
             return (
@@ -31,7 +31,7 @@ export function AppHeader({ left, children, right, below }: { left?: ReactNode; 
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={cn("relative rounded-md px-3 py-1.5 text-sm font-medium", active ? "text-foreground" : "text-muted-foreground hover:text-foreground")}
+                className={cn("relative flex min-h-11 items-center rounded-md px-3 py-1.5 text-sm md:min-h-0 font-medium", active ? "text-foreground" : "text-muted-foreground hover:text-foreground")}
               >
                 {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-md bg-accent" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
                 <span className="relative">{item.label}</span>
