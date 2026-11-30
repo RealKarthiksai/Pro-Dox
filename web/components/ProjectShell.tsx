@@ -1,10 +1,12 @@
 "use client";
 
-import { ArrowLeft, BookOpenText, ChevronsUpDown, Menu, Search } from "lucide-react";
+import { ChevronsUpDown, Menu, Search } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ReactNode, useCallback, useEffect, useState } from "react";
 import { AccountMenu } from "@/components/AccountMenu";
+import { AppHeader } from "@/components/AppHeader";
 import { ErrorState, LoadingState } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { api, ApiError, DocSummary, getToken, Me, Project } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { SearchPalette } from "./SearchPalette";
 import { Sidebar } from "./Sidebar";
 
@@ -40,6 +43,7 @@ export function ProjectShell({ projectId, children }: Props) {
   const [error, setError] = useState<unknown>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteMode, setPaletteMode] = useState<"find" | "ask">("find");
   const [attempt, setAttempt] = useState(0);
 
   const branch = params.get("branch") ?? project?.default_branch ?? "main";
@@ -82,11 +86,17 @@ export function ProjectShell({ projectId, children }: Props) {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        setPaletteMode("find");
         setPaletteOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const openPalette = useCallback((mode: "find" | "ask") => {
+    setPaletteMode(mode);
+    setPaletteOpen(true);
   }, []);
 
   const onBranch = useCallback((b: string) => router.push(`${pathname}?branch=${encodeURIComponent(b)}`), [router, pathname]);
@@ -121,20 +131,56 @@ export function ProjectShell({ projectId, children }: Props) {
     />
   );
 
+  const base = `/p/${projectId}`;
+  const branchQ = params.get("branch") ? `?branch=${encodeURIComponent(params.get("branch")!)}` : "";
+  const tabs: { label: string; href?: string; active: boolean }[] = [
+    { label: "Docs", href: `${base}${branchQ}`, active: pathname === base },
+    { label: "Ask", active: false },
+    { label: "Connect agent", href: `${base}/connect`, active: pathname.startsWith(`${base}/connect`) },
+    ...(!plain || reviewCount > 0 ? [{ label: "Review", href: `${base}/review${branchQ}`, active: pathname.startsWith(`${base}/review`) }] : []),
+  ];
+
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
-        <div className="flex h-14 items-center gap-2 px-3 md:px-4">
-          {plain ? (
-            <Link href="/home" className="flex items-center gap-1 text-sm font-medium"><ArrowLeft aria-hidden="true" className="size-4" />All repos</Link>
-          ) : (
+      <AppHeader
+        left={
+          plain ? null : (
             <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" onClick={() => setNavOpen(true)}>
               <Menu aria-hidden="true" />
             </Button>
-          )}
-          <Link href="/home" className="hidden items-center gap-2 font-bold text-foreground sm:flex">
-            <BookOpenText aria-hidden="true" className="size-5 text-primary" />Pro-Dox
-          </Link>
+          )
+        }
+        right={
+          <>
+            <Button variant="outline" className="gap-2 text-muted-foreground sm:w-64 sm:justify-start" onClick={() => openPalette("find")}>
+              <Search aria-hidden="true" />
+              <span className="sr-only sm:not-sr-only">Search</span>
+              <kbd aria-hidden="true" className="ml-auto hidden rounded bg-muted px-1.5 font-mono text-xs sm:inline">Ctrl K</kbd>
+            </Button>
+            <AccountMenu actor={me.actor} name={me.name} isPerson={me.actor_type === "human"} />
+          </>
+        }
+        below={
+          <nav aria-label="Project" className="flex h-10 items-center gap-1 overflow-x-auto px-3 md:px-4">
+            {tabs.map((t) => {
+              const cls = cn("relative shrink-0 rounded-md px-3 py-1.5 text-sm font-medium", t.active ? "text-foreground" : "text-muted-foreground hover:text-foreground");
+              const inner = (
+                <>
+                  {t.active && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-md bg-accent" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+                  <span className="relative">{t.label}</span>
+                </>
+              );
+              return t.href ? (
+                <Link key={t.label} href={t.href} aria-current={t.active ? "page" : undefined} className={cls}>{inner}</Link>
+              ) : (
+                <button key={t.label} type="button" className={cls} onClick={() => openPalette("ask")}>{inner}</button>
+              );
+            })}
+          </nav>
+        }
+      >
+        <div className="flex min-w-0 items-center gap-1">
+          <span aria-hidden="true" className="hidden text-muted-foreground sm:inline">Repos /</span>
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="ghost" className="max-w-[45vw] font-semibold" aria-label={`Project: ${project.name}. Switch project`} />}>
               <span className="truncate">{project.name}</span>
@@ -149,18 +195,12 @@ export function ProjectShell({ projectId, children }: Props) {
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="outline" className="ml-auto gap-2 text-muted-foreground sm:w-64 sm:justify-start" onClick={() => setPaletteOpen(true)}>
-            <Search aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only">Search</span>
-            <kbd aria-hidden="true" className="ml-auto hidden rounded bg-muted px-1.5 font-mono text-xs sm:inline">Ctrl K</kbd>
-          </Button>
-          <AccountMenu actor={me.actor} name={me.name} isPerson={me.actor_type === "human"} />
         </div>
-      </header>
+      </AppHeader>
       <div className="flex">
         {sidebar && (
           <>
-            <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 overflow-y-auto border-r bg-muted/30 md:block">{sidebar}</aside>
+            <aside className="sticky top-24 hidden h-[calc(100dvh-6rem)] w-64 shrink-0 overflow-y-auto border-r bg-muted/30 md:block">{sidebar}</aside>
             <Sheet open={navOpen} onOpenChange={setNavOpen}>
               <SheetContent side="left" className="w-72 overflow-y-auto p-0">
                 <SheetHeader>
@@ -175,7 +215,7 @@ export function ProjectShell({ projectId, children }: Props) {
           {children({ project, docs, branch, currentDoc, me })}
         </main>
       </div>
-      <SearchPalette projectId={projectId} project={project} branch={branch} open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <SearchPalette projectId={projectId} project={project} branch={branch} open={paletteOpen} onOpenChange={setPaletteOpen} mode={paletteMode} />
     </div>
   );
 }

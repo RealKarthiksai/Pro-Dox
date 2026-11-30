@@ -13,6 +13,8 @@ interface Props {
   branch: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** "find" lists matching documents; "ask" is implemented by the Ask track. */
+  mode?: "find" | "ask";
 }
 
 function anchorFor(hit: ProjectHit): string | undefined {
