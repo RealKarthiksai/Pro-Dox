@@ -1,68 +1,74 @@
 "use client";
 
-import { ArrowLeft, FilePlus2, FileText, Settings, UploadCloud } from "lucide-react";
+import { ArrowLeft, Bot, UploadCloud } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AskPanel } from "@/components/ask/AskPanel";
+import { DocCard, isAgentFile, isStartHere } from "@/components/repo/DocCard";
+import { FolderSection } from "@/components/repo/FolderSection";
+import { RepoHero } from "@/components/repo/RepoHero";
+import { Button } from "@/components/ui/button";
 import { api, ApiError, docHref, DocDetail, DocSummary, FormatCard, Project } from "@/lib/api";
 import { friendlyError, GITHUB_LABELS } from "@/lib/labels";
 
 const folderOf = (path: string) => (path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "");
-const isReadme = (path: string) => /^readme\.md$/i.test(path);
 
-function DocCard({ projectId, branch, doc }: { projectId: string; branch: string; doc: DocSummary }) {
-  return (
-    <li>
-      <Link href={docHref(projectId, doc.doc_id, branch)} className="block h-full rounded-xl text-foreground">
-        <Card className="h-full transition-colors hover:bg-muted/50">
-          <CardHeader>
-            <CardTitle><h3 className="flex items-center gap-2"><FileText aria-hidden="true" className="size-4 text-primary" />{doc.title}</h3></CardTitle>
-            <CardDescription className="truncate">{doc.path}</CardDescription>
-          </CardHeader>
-        </Card>
-      </Link>
-    </li>
-  );
-}
-
-/** The repo page with no doc open: README first, then docs grouped by folder; generated docs tucked away. */
-export function DocCards({ project, docs, branch }: { project: Project; docs: DocSummary[]; branch: string }) {
-  const { groups, generated } = useMemo(() => {
-    const authored = docs.filter((d) => d.source !== "generated");
+/** The repo page with no doc open: hero, ask, README first, files for AI agents, then docs by folder. */
+export function DocCards({ project, docs, branch, onRefreshed }: {
+  project: Project; docs: DocSummary[]; branch: string; onRefreshed: () => Promise<void>;
+}) {
+  const { start, agents, groups, generated, authoredCount, folderCount } = useMemo(() => {
+    const authored = docs.filter((d) => d.source !== "generated").sort((a, b) => a.path.localeCompare(b.path));
     const byFolder = new Map<string, DocSummary[]>();
-    for (const d of [...authored].sort((a, b) => Number(isReadme(b.path)) - Number(isReadme(a.path)) || a.path.localeCompare(b.path))) {
-      const key = isReadme(d.path) ? "" : folderOf(d.path);
-      byFolder.set(key, [...(byFolder.get(key) ?? []), d]);
+    for (const d of authored) {
+      if (isStartHere(d.path) || isAgentFile(d.path)) continue;
+      byFolder.set(folderOf(d.path), [...(byFolder.get(folderOf(d.path)) ?? []), d]);
     }
-    return { groups: [...byFolder.entries()], generated: docs.filter((d) => d.source === "generated") };
+    return {
+      start: authored.filter((d) => isStartHere(d.path)),
+      agents: authored.filter((d) => isAgentFile(d.path)),
+      groups: [...byFolder.entries()].sort(([a], [b]) => a.localeCompare(b)),
+      generated: docs.filter((d) => d.source === "generated"),
+      authoredCount: authored.length,
+      folderCount: new Set(authored.map((d) => folderOf(d.path)).filter(Boolean)).size,
+    };
   }, [docs]);
 
   return (
-    <section aria-labelledby="docs-title" className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 id="docs-title" className="text-3xl font-bold tracking-tight">{project.name}</h1>
-        <Link href={`/settings?project=${project.id}`} className="ml-auto inline-flex items-center gap-1 text-sm"><Settings aria-hidden="true" className="size-4" />Settings</Link>
-        {project.can?.propose && (
-          <Link href={`/p/${project.id}?new=1`} className={buttonVariants({ size: "lg" })}><FilePlus2 aria-hidden="true" />New doc</Link>
-        )}
+    <section aria-labelledby="docs-title" className="space-y-8">
+      <RepoHero project={project} fileCount={authoredCount} folderCount={folderCount} onRefreshed={onRefreshed} />
+      <div id="ask" className="scroll-mt-28">
+        <AskPanel projectId={project.id} branch={branch} />
       </div>
-      {groups.length === 0 && <p className="text-muted-foreground">No Markdown files yet. Click New doc to write the first one.</p>}
-      {groups.map(([folder, items]) => (
-        <section key={folder || "top"} aria-label={folder || "Top level"} className="space-y-2">
-          <h2 className="text-sm font-semibold text-muted-foreground">{folder || "Top level"}</h2>
-          <ul aria-label={`Docs in ${folder || "the top level"}`} className="grid gap-3 sm:grid-cols-2">
-            {items.map((d) => <DocCard key={d.doc_id} projectId={project.id} branch={branch} doc={d} />)}
+      {authoredCount === 0 && <p className="text-muted-foreground">No Markdown files yet. Click New doc to write the first one.</p>}
+      {start.length > 0 && (
+        <section aria-label="Start here" className="space-y-3">
+          <h2 className="text-lg font-semibold">Start here</h2>
+          <ul className="grid gap-3">
+            {start.map((d) => <DocCard key={d.doc_id} projectId={project.id} branch={branch} doc={d} featured />)}
           </ul>
         </section>
+      )}
+      {agents.length > 0 && (
+        <section aria-label="For AI agents" className="space-y-3">
+          <h2 className="flex items-center gap-2 text-lg font-semibold"><Bot aria-hidden="true" className="size-5 text-agent" />For AI agents</h2>
+          <p className="text-sm text-muted-foreground">Instruction files that tell coding assistants how to work in this repo.</p>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {agents.map((d, i) => <DocCard key={d.doc_id} projectId={project.id} branch={branch} doc={d} index={i} />)}
+          </ul>
+        </section>
+      )}
+      {groups.map(([folder, items]) => (
+        <FolderSection key={folder || "top"} folder={folder} docs={items} projectId={project.id} branch={branch} />
       ))}
       {generated.length > 0 && (
         <details className="rounded-xl border p-4">
-          <summary className="cursor-pointer font-medium">{GITHUB_LABELS.madeByProdox} ({generated.length})</summary>
+          <summary className="cursor-pointer font-medium">Auto-drafted from code ({generated.length})</summary>
+          <p className="mt-2 text-sm text-muted-foreground">Pro-Dox drafted these from the code&apos;s structure. No person or AI has checked them.</p>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-            {generated.map((d) => <DocCard key={d.doc_id} projectId={project.id} branch={branch} doc={d} />)}
+            {generated.map((d, i) => <DocCard key={d.doc_id} projectId={project.id} branch={branch} doc={d} index={i} />)}
           </ul>
         </details>
       )}
@@ -70,7 +76,7 @@ export function DocCards({ project, docs, branch }: { project: Project; docs: Do
   );
 }
 
-/** Above an open doc: back link, its format with "Change format", and Publish for repo-backed projects. */
+/** Above an open doc: back link, publish state, and the quiet format controls at the right end. */
 export function DocToolbar({ project, doc, branch, onChanged }: { project: Project; doc: DocDetail; branch: string; onChanged: () => void }) {
   const router = useRouter();
   const [formats, setFormats] = useState<FormatCard[]>([]);
@@ -123,33 +129,37 @@ export function DocToolbar({ project, doc, branch, onChanged }: { project: Proje
     toast.success(r.url ? "Pull request opened on GitHub." : "Sent to the folder's repository.");
   });
 
+  const canPublish = plainRepo && project.can?.publish;
   return (
     <div className="mb-6 space-y-3">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         {plainRepo && (
           <Link href={`/p/${project.id}`} className="inline-flex items-center gap-1 text-sm"><ArrowLeft aria-hidden="true" className="size-4" />Back to docs</Link>
         )}
-        <span className="text-sm text-muted-foreground">Format: <strong data-testid="doc-format">{currentName}</strong></span>
-        {project.can?.propose && choices.length > 0 && (
-          <span className="flex items-center gap-2">
-            <label htmlFor="change-format" className="sr-only">New format</label>
-            <select id="change-format" className="h-9 rounded-md border bg-background px-2 text-sm" value={target} onChange={(e) => setTarget(e.target.value)}>
-              <option value="">Choose a format</option>
-              {choices.map((f) => <option key={f.key} value={f.key}>{f.name}</option>)}
-            </select>
-            <Button variant="outline" size="sm" disabled={!target || busy !== null} onClick={() => void changeFormat()}>
-              {busy === "format" ? "Changing" : "Change format"}
-            </Button>
-          </span>
-        )}
-        {plainRepo && project.can?.publish && (
-          // A wrapper carries the hint: disabled buttons get no hover events.
-          <span className="ml-auto" title={unpublished ? undefined : "Nothing new to publish. Edit and save this doc first."}>
-            <Button disabled={busy !== null || !unpublished} onClick={() => void publish()}>
-              <UploadCloud aria-hidden="true" />{busy === "publish" ? "Publishing" : project.github_repo ? GITHUB_LABELS.publish : GITHUB_LABELS.publishFolder}
-            </Button>
-          </span>
-        )}
+        {canPublish && unpublished && <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-medium text-warning">1 change not published yet</span>}
+        <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-2">
+          {canPublish && (
+            // A wrapper carries the hint: disabled buttons get no hover events.
+            <span title={unpublished ? undefined : "Nothing new to publish. Edit and save this doc first."}>
+              <Button disabled={busy !== null || !unpublished} onClick={() => void publish()}>
+                <UploadCloud aria-hidden="true" />{busy === "publish" ? "Publishing" : project.github_repo ? GITHUB_LABELS.publish : GITHUB_LABELS.publishFolder}
+              </Button>
+            </span>
+          )}
+          <span className="text-xs text-muted-foreground">Format: <strong data-testid="doc-format" className="font-medium">{currentName}</strong></span>
+          {project.can?.propose && choices.length > 0 && (
+            <span className="flex items-center gap-2">
+              <label htmlFor="change-format" className="sr-only">New format</label>
+              <select id="change-format" className="h-8 rounded-md border bg-background px-2 text-xs text-muted-foreground" value={target} onChange={(e) => setTarget(e.target.value)}>
+                <option value="">Choose a format</option>
+                {choices.map((f) => <option key={f.key} value={f.key}>{f.name}</option>)}
+              </select>
+              <Button variant="ghost" size="sm" className="text-muted-foreground" disabled={!target || busy !== null} onClick={() => void changeFormat()}>
+                {busy === "format" ? "Changing" : "Change format"}
+              </Button>
+            </span>
+          )}
+        </div>
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {published && (

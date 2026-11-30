@@ -97,7 +97,7 @@ export function NewDocForm({ projectId, branch, owner: defaultOwner, takenIds }:
                 key={t.type}
                 type="button"
                 onClick={() => setType(t.type)}
-                className={cn("rounded-xl border p-4 text-left hover:border-primary hover:bg-accent", type === t.type && "border-primary")}
+                className={cn("rounded-xl border p-4 text-left shadow-sm transition-colors hover:border-primary hover:bg-accent", type === t.type && "border-primary bg-accent")}
               >
                 <span className="block font-semibold">{t.name}</span>
                 <span className="mt-1 block text-sm text-muted-foreground">{t.description}</span>
