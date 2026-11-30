@@ -8,6 +8,13 @@ import { AnswerContext, api, getAnswerContext, getToken, Me, Project, searchExpl
 import { friendlyError } from "@/lib/labels";
 import { WhyChips } from "./WhyChips";
 
+/** The project the visitor came from: `?project=<id>`, else the reader page they followed a link from. */
+function cameFrom(projects: Project[]): Project | undefined {
+  const fromQuery = new URLSearchParams(window.location.search).get("project");
+  const fromReferrer = /\/p\/([^/?#]+)/.exec(document.referrer)?.[1];
+  return projects.find((p) => p.id === fromQuery) ?? projects.find((p) => p.id === fromReferrer);
+}
+
 /** A live search on your own repo that shows why each result matched. */
 export function TryIt() {
   const [projects, setProjects] = useState<Project[] | null>(null);
@@ -27,7 +34,7 @@ export function TryIt() {
     api<Me>("/api/me")
       .then((me) => {
         setProjects(me.projects);
-        setProjectId(me.projects[0]?.id ?? "");
+        setProjectId(cameFrom(me.projects)?.id ?? me.projects[0]?.id ?? "");
         setSignedIn(true);
       })
       .catch(() => setSignedIn(false));
@@ -76,7 +83,7 @@ export function TryIt() {
     <div className="space-y-4">
       <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row sm:items-end">
         <label className="text-sm font-medium">
-          Repo
+          Repo to search
           <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className="mt-1 block h-10 rounded-lg border bg-background px-2 text-sm">
             {projects.map((p) => (
               <option key={p.id} value={p.id}>

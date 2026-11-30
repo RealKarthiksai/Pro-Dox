@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { StatusPill } from "@/components/StatusPill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,8 +15,19 @@ export function promptFor(question: string, items: PackItem[]): string {
   return `Answer this question using only the passages below. Cite them as [n].\n\nQuestion: ${question}\n\n${blocks}`;
 }
 
+// Inside the search palette cmdk would otherwise swallow these keys and stop Enter from submitting the form.
+const stopCmdkKeys = (e: KeyboardEvent) => {
+  if (e.key === "Enter" || e.key === "Home" || e.key === "End") e.stopPropagation();
+};
+
 function Passage({ item, projectId, branch, onNavigate }: { item: PackItem; projectId: string; branch: string; onNavigate?: () => void }) {
   const [open, setOpen] = useState(false);
+  const [clamped, setClamped] = useState(false);
+  const text = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const el = text.current;
+    if (el && !open) setClamped(el.scrollHeight > el.clientHeight + 1);
+  }, [item.text, open]);
   return (
     <li className="rounded-lg border bg-card p-3 text-left">
       <div className="flex flex-wrap items-center gap-2">
@@ -26,10 +37,12 @@ function Passage({ item, projectId, branch, onNavigate }: { item: PackItem; proj
         </Link>
         <StatusPill status={item.status} explain={false} />
       </div>
-      <p className={cn("mt-2 whitespace-pre-wrap text-xs text-muted-foreground", !open && "line-clamp-6")}>{item.text}</p>
-      <Button variant="link" size="xs" className="px-0" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        {open ? "Show less" : "Show more"}
-      </Button>
+      <p ref={text} className={cn("mt-2 whitespace-pre-wrap text-xs text-muted-foreground", !open && "line-clamp-6")}>{item.text}</p>
+      {(clamped || open) && (
+        <Button variant="link" size="xs" className="px-0" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+          {open ? "Show less" : "Show more"}
+        </Button>
+      )}
     </li>
   );
 }
@@ -72,7 +85,7 @@ export function AskPanel({ projectId, branch, onNavigate }: { projectId: string;
 
   return (
     <div className="space-y-3 p-4">
-      <form onSubmit={submit} className="flex gap-2">
+      <form onSubmit={submit} onKeyDown={stopCmdkKeys} className="flex gap-2">
         <Input aria-label="Ask about this repo" autoFocus value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Ask about this repo" />
         <Button type="submit" disabled={busy || !question.trim()}>
           Find passages

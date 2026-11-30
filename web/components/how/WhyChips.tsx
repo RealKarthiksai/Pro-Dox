@@ -14,7 +14,7 @@ export function WhyChips({ hit, max }: { hit: SearchHit; max?: number }) {
     why.exact_id && "Exact ID",
     why.keyword_rank != null && `Exact words #${why.keyword_rank}`,
     why.meaning_rank != null && `Meaning #${why.meaning_rank}`,
-    hit.status === "approved" && !hit.stale ? "Checked" : "Not checked yet",
+    hit.stale ? "Out of date" : hit.status === "approved" ? "Checked" : "Not checked yet",
     section && `Section: ${section}`,
   ].filter((c): c is string => typeof c === "string");
   return (
