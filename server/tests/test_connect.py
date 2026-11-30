@@ -41,9 +41,7 @@ def test_use_is_tracked_and_disconnect_revokes(world: World) -> None:
     mine = next(c for c in listed["connections"] if c["token_id"] == created["token_id"])
     assert mine["client"] == "cursor" and mine["last_used_at"] is None
 
-    conn, _ = world.conn()
-    connect.touch_token(conn, created["token_id"], "search_docs")
-    conn.close()
+    connect.touch_token(world.settings, created["token_id"], "search_docs")
     listed = world.client.get(world.url("/agent-connections"), headers=world.h("alice")).json()
     assert next(c for c in listed["connections"] if c["token_id"] == created["token_id"])["last_tool"] == "search_docs"
 
@@ -56,3 +54,10 @@ def test_use_is_tracked_and_disconnect_revokes(world: World) -> None:
         auth.authenticate(conn, token)
     conn.close()
     assert exc.value.code == "UNAUTHENTICATED"
+
+
+def test_expired_keys_are_not_listed(world: World) -> None:
+    created = _create(world, "alice", "claude").json()
+    world.clock.advance((auth.DEFAULT_AGENT_TTL_DAYS + 1) * 86400)
+    listed = world.client.get(world.url("/agent-connections"), headers=world.h("alice"))
+    assert created["token_id"] not in [c["token_id"] for c in listed.json()["connections"]]

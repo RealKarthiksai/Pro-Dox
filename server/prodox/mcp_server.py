@@ -29,7 +29,7 @@ def build_server(token: str, db_path: str | Path, project_id: str | None = None)
         conn = db.connect(settings)
         try:
             tok = auth.authenticate(conn, token)
-            connect.touch_token(conn, tok.id, tool)
+            connect.touch_token(settings, tok.id, tool)
             pid = project_id or tok.project_id
             if project_ref:
                 pid = _project_by_name(conn, tok, project_ref)

@@ -22,6 +22,7 @@ router = APIRouter(prefix="/api")
 P = "/projects/{pid}"
 UV_INSTALL_URL = "https://docs.astral.sh/uv/getting-started/installation/"
 MCP_TOKEN_SCOPES = ["read", "propose", "claim"]
+TOUCH_BUSY_SECONDS = 0.2
 ASK = "Ask: Use the Pro-Dox tools to find the setup steps and cite sources"
 
 
@@ -38,10 +39,15 @@ def server_name(project_name: str) -> str:
     return f"prodox-{slug}" if slug else "prodox"
 
 
-def touch_token(conn: Conn, token_id: str, tool: str) -> None:
-    """Records that an agent token just used a tool. Tracking must never break a tool call."""
+def touch_token(settings: Settings, token_id: str, tool: str) -> None:
+    """Records that an agent token just used a tool, best effort. It uses its own connection with a short
+    busy timeout so a long write elsewhere (an import, a sync) never stalls a read-only tool call."""
     try:
-        conn.execute("UPDATE tokens SET last_used_at = ?, last_tool = ? WHERE id = ?", (conn.settings.now_iso(), tool, token_id))
+        conn = sqlite3.connect(settings.db_path, timeout=TOUCH_BUSY_SECONDS, isolation_level=None)
+        try:
+            conn.execute("UPDATE tokens SET last_used_at = ?, last_tool = ? WHERE id = ?", (settings.now_iso(), tool, token_id))
+        finally:
+            conn.close()
     except sqlite3.OperationalError as exc:
         print(f"prodox: could not record token use: {exc}", file=sys.stderr)
 
@@ -54,9 +60,12 @@ def snippet(client: str, name: str, entry: dict[str, Any]) -> tuple[str, str, st
     """Returns (language, text, where to paste it, ordered steps)."""
     if client == "claude":
         env = entry["env"]
+        # npm's claude.ps1 shim makes PowerShell swallow a bare `--`; a quoted '--' survives it and also works in
+        # Git Bash and claude.exe. On other systems the plain form is what people expect.
+        separator = "'--'" if sys.platform == "win32" else "--"
         text = (f'claude mcp add {name} --scope user --env PRODOX_TOKEN={env["PRODOX_TOKEN"]} '
                 f'--env "PRODOX_DATA_DIR={env["PRODOX_DATA_DIR"]}" --env PRODOX_PROJECT={env["PRODOX_PROJECT"]} '
-                f'-- "{entry["command"]}" {" ".join(_quote(a) for a in entry["args"])}')
+                f'{separator} "{entry["command"]}" {" ".join(_quote(a) for a in entry["args"])}')
         return ("shell", text, "Any terminal (PowerShell, Terminal, Git Bash)",
                 ["Paste and press Enter", "Restart Claude Code or run /mcp", ASK])
     if client == "cursor":
@@ -104,8 +113,9 @@ def list_agent_connections(ctx: Ctx = Depends(project_ctx), conn: Conn = Depends
     found = db.rows(
         conn,
         "SELECT id, label, created_at, last_used_at, last_tool, expires_at FROM tokens "
-        "WHERE org_id = ? AND project_id = ? AND actor_type = 'agent' AND revoked = 0 ORDER BY created_at DESC, rowid DESC",
-        (ctx.org_id, ctx.project_id),
+        "WHERE org_id = ? AND project_id = ? AND actor_type = 'agent' AND revoked = 0 "
+        "AND (expires_at IS NULL OR expires_at > ?) ORDER BY created_at DESC, rowid DESC",
+        (ctx.org_id, ctx.project_id, conn.settings.clock()),
     )
     return {
         "can_manage": ctx.actor_type == "human" and auth.can(ctx, "tokens"),
