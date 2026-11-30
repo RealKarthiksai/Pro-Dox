@@ -59,6 +59,8 @@ def test_t8_01_github_repo_flow(gh, caplog: pytest.LogCaptureFixture) -> None:
     assert docs["GUIDE-README"]["title"] == "Hello docs"
     hits = client.get(f"/api/projects/{pid}/search", params={"q": "zebra toolkit"}, headers=h).json()
     assert "GUIDE-docs.guide" in str(hits)
+    hits = client.get(f"/api/projects/{pid}/search", params={"q": "README.md"}, headers=h).json()["results"]
+    assert hits and hits[0]["doc_id"] == "GUIDE-README"
     card = next(c for c in client.get("/api/github/repos", headers=h).json() if c["name"] == "hello-docs")
     assert card["project_id"] == pid and card["docs_count"] == 2
 
