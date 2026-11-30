@@ -1,0 +1,200 @@
+{"id": "G001", "q": "What does ADR-2017 decide?", "relevant": ["ADR-2017"], "kind": "id"}
+{"id": "G002", "q": "What does RB-2008 describe?", "relevant": ["RB-2008"], "kind": "id"}
+{"id": "G003", "q": "What does REQ-2042 require?", "relevant": ["REQ-2042"], "kind": "id"}
+{"id": "G004", "q": "What does ADR-2003 decide?", "relevant": ["ADR-2003"], "kind": "id"}
+{"id": "G005", "q": "What does RB-2004 describe?", "relevant": ["RB-2004"], "kind": "id"}
+{"id": "G006", "q": "What does ADR-2028 decide?", "relevant": ["ADR-2028"], "kind": "id"}
+{"id": "G007", "q": "What does ARC-2005 describe?", "relevant": ["ARC-2005"], "kind": "id"}
+{"id": "G008", "q": "What does RB-2019 describe?", "relevant": ["RB-2019"], "kind": "id"}
+{"id": "G009", "q": "What does ARC-2030 describe?", "relevant": ["ARC-2030"], "kind": "id"}
+{"id": "G010", "q": "What does ARC-2003 describe?", "relevant": ["ARC-2003"], "kind": "id"}
+{"id": "G011", "q": "What does ARC-2026 describe?", "relevant": ["ARC-2026"], "kind": "id"}
+{"id": "G012", "q": "What does ARC-2011 describe?", "relevant": ["ARC-2011"], "kind": "id"}
+{"id": "G013", "q": "What does ARC-2002 describe?", "relevant": ["ARC-2002"], "kind": "id"}
+{"id": "G014", "q": "What does ADR-2005 decide?", "relevant": ["ADR-2005"], "kind": "id"}
+{"id": "G015", "q": "What does REQ-2046 require?", "relevant": ["REQ-2046"], "kind": "id"}
+{"id": "G016", "q": "What does ADR-2022 decide?", "relevant": ["ADR-2022"], "kind": "id"}
+{"id": "G017", "q": "What does ADR-2004 decide?", "relevant": ["ADR-2004"], "kind": "id"}
+{"id": "G018", "q": "What does REQ-2026 require?", "relevant": ["REQ-2026"], "kind": "id"}
+{"id": "G019", "q": "What does RB-2005 describe?", "relevant": ["RB-2005"], "kind": "id"}
+{"id": "G020", "q": "What does REQ-2058 require?", "relevant": ["REQ-2058"], "kind": "id"}
+{"id": "G021", "q": "Where is queue access control runbook described?", "relevant": ["RB-2022"], "kind": "title"}
+{"id": "G022", "q": "Where is search retry policy limit described?", "relevant": ["REQ-2007"], "kind": "title"}
+{"id": "G023", "q": "Where is onboarding schema migration design described?", "relevant": ["ARC-2029"], "kind": "title"}
+{"id": "G024", "q": "Where is reporting data retention limit described?", "relevant": ["REQ-2014"], "kind": "title"}
+{"id": "G025", "q": "Where is cart encryption decision described?", "relevant": ["ADR-2012"], "kind": "title"}
+{"id": "G026", "q": "Where is support schema migration runbook described?", "relevant": ["RB-2030"], "kind": "title"}
+{"id": "G027", "q": "Where is scheduler backup schedule limit described?", "relevant": ["REQ-2042"], "kind": "title"}
+{"id": "G028", "q": "Where is inventory data retention decision described?", "relevant": ["ADR-2003"], "kind": "title"}
+{"id": "G029", "q": "Where is cart backup schedule limit described?", "relevant": ["REQ-2024"], "kind": "title"}
+{"id": "G030", "q": "Where is inventory alerting limit described?", "relevant": ["REQ-2006"], "kind": "title"}
+{"id": "G031", "q": "Where is reporting capacity planning design described?", "relevant": ["ARC-2007"], "kind": "title"}
+{"id": "G032", "q": "Where is subscriptions capacity planning design described?", "relevant": ["ARC-2015"], "kind": "title"}
+{"id": "G033", "q": "Where is queue data retention decision described?", "relevant": ["ADR-2022"], "kind": "title"}
+{"id": "G034", "q": "Where is shipping audit trail limit described?", "relevant": ["REQ-2016"], "kind": "title"}
+{"id": "G035", "q": "Where is reporting access control limit described?", "relevant": ["REQ-2013"], "kind": "title"}
+{"id": "G036", "q": "Where is catalog data retention runbook described?", "relevant": ["RB-2016"], "kind": "title"}
+{"id": "G037", "q": "Where is ledger backup schedule limit described?", "relevant": ["REQ-2020"], "kind": "title"}
+{"id": "G038", "q": "Where is notifications data retention limit described?", "relevant": ["REQ-2012"], "kind": "title"}
+{"id": "G039", "q": "Where is ledger capacity planning runbook described?", "relevant": ["RB-2010"], "kind": "title"}
+{"id": "G040", "q": "Where is import backup schedule limit described?", "relevant": ["REQ-2039"], "kind": "title"}
+{"id": "G041", "q": "Where is auth access control design described?", "relevant": ["ARC-2005"], "kind": "title"}
+{"id": "G042", "q": "Where is search encryption limit described?", "relevant": ["REQ-2008"], "kind": "title"}
+{"id": "G043", "q": "Where is support retry policy decision described?", "relevant": ["ADR-2030"], "kind": "title"}
+{"id": "G044", "q": "Where is catalog access control design described?", "relevant": ["ARC-2016"], "kind": "title"}
+{"id": "G045", "q": "Where is permissions timeouts decision described?", "relevant": ["ADR-2027"], "kind": "title"}
+{"id": "G046", "q": "Where is pricing backup schedule runbook described?", "relevant": ["RB-2013"], "kind": "title"}
+{"id": "G047", "q": "Where is audit timeouts decision described?", "relevant": ["ADR-2018"], "kind": "title"}
+{"id": "G048", "q": "Where is refunds failover runbook described?", "relevant": ["RB-2014"], "kind": "title"}
+{"id": "G049", "q": "Where is webhooks alerting design described?", "relevant": ["ARC-2011"], "kind": "title"}
+{"id": "G050", "q": "Where is import retry policy design described?", "relevant": ["ARC-2020"], "kind": "title"}
+{"id": "G051", "q": "Where is tax alerting limit described?", "relevant": ["REQ-2017"], "kind": "title"}
+{"id": "G052", "q": "Where is cart alerting design described?", "relevant": ["ARC-2012"], "kind": "title"}
+{"id": "G053", "q": "Where is sessions data retention runbook described?", "relevant": ["RB-2028"], "kind": "title"}
+{"id": "G054", "q": "Where is cart rate limits runbook described?", "relevant": ["RB-2012"], "kind": "title"}
+{"id": "G055", "q": "Where is permissions access control runbook described?", "relevant": ["RB-2027"], "kind": "title"}
+{"id": "G056", "q": "Where is shipping encryption runbook described?", "relevant": ["RB-2008"], "kind": "title"}
+{"id": "G057", "q": "Where is support capacity planning limit described?", "relevant": ["REQ-2060"], "kind": "title"}
+{"id": "G058", "q": "Where is onboarding capacity planning runbook described?", "relevant": ["RB-2029"], "kind": "title"}
+{"id": "G059", "q": "Where is auth audit trail runbook described?", "relevant": ["RB-2005"], "kind": "title"}
+{"id": "G060", "q": "Where is audit encryption design described?", "relevant": ["ARC-2018"], "kind": "title"}
+{"id": "G061", "q": "What does the Nilada component do for pricing?", "relevant": ["ADR-2013"], "kind": "fact"}
+{"id": "G062", "q": "What does the Zefile component do for auth?", "relevant": ["REQ-2009"], "kind": "fact"}
+{"id": "G063", "q": "What does the Rakovo component do for support?", "relevant": ["ADR-2030"], "kind": "fact"}
+{"id": "G064", "q": "What does the Bomafe component do for catalog?", "relevant": ["REQ-2032"], "kind": "fact"}
+{"id": "G065", "q": "What does the Mofebe component do for permissions?", "relevant": ["ARC-2027"], "kind": "fact"}
+{"id": "G066", "q": "What does the Rarogi component do for identity?", "relevant": ["REQ-2052"], "kind": "fact"}
+{"id": "G067", "q": "What does the Vinami component do for audit?", "relevant": ["ADR-2018"], "kind": "fact"}
+{"id": "G068", "q": "What does the Naviko component do for cache?", "relevant": ["ARC-2023"], "kind": "fact"}
+{"id": "G069", "q": "What does the Lodimo component do for subscriptions?", "relevant": ["RB-2015"], "kind": "fact"}
+{"id": "G070", "q": "What does the Sopase component do for search?", "relevant": ["RB-2004"], "kind": "fact"}
+{"id": "G071", "q": "What does the Vodiki component do for reporting?", "relevant": ["REQ-2013"], "kind": "fact"}
+{"id": "G072", "q": "What does the Saleko component do for permissions?", "relevant": ["REQ-2054"], "kind": "fact"}
+{"id": "G073", "q": "What does the Fitive component do for queue?", "relevant": ["ADR-2022"], "kind": "fact"}
+{"id": "G074", "q": "What does the Dogopa component do for tax?", "relevant": ["ADR-2009"], "kind": "fact"}
+{"id": "G075", "q": "What does the Vinami component do for audit?", "relevant": ["ADR-2018"], "kind": "fact"}
+{"id": "G076", "q": "What does the Bovima component do for shipping?", "relevant": ["RB-2008"], "kind": "fact"}
+{"id": "G077", "q": "What does the Bafade component do for identity?", "relevant": ["REQ-2051"], "kind": "fact"}
+{"id": "G078", "q": "What does the Fitive component do for queue?", "relevant": ["ADR-2022"], "kind": "fact"}
+{"id": "G079", "q": "What does the Zafala component do for inventory?", "relevant": ["REQ-2005"], "kind": "fact"}
+{"id": "G080", "q": "What does the Magiki component do for search?", "relevant": ["ARC-2004"], "kind": "fact"}
+{"id": "G081", "q": "What does the Zipigo component do for onboarding?", "relevant": ["ADR-2029"], "kind": "fact"}
+{"id": "G082", "q": "What does the Buveva component do for support?", "relevant": ["REQ-2060"], "kind": "fact"}
+{"id": "G083", "q": "What does the Taridi component do for media?", "relevant": ["REQ-2033"], "kind": "fact"}
+{"id": "G084", "q": "What does the Vinami component do for audit?", "relevant": ["ADR-2018"], "kind": "fact"}
+{"id": "G085", "q": "What does the Bulelo component do for audit?", "relevant": ["ARC-2018"], "kind": "fact"}
+{"id": "G086", "q": "What does the Vefoni component do for identity?", "relevant": ["ADR-2026"], "kind": "fact"}
+{"id": "G087", "q": "What does the Sovoko component do for support?", "relevant": ["RB-2030"], "kind": "fact"}
+{"id": "G088", "q": "What does the Banota component do for gateway?", "relevant": ["REQ-2048"], "kind": "fact"}
+{"id": "G089", "q": "What does the Podola component do for search?", "relevant": ["ADR-2004"], "kind": "fact"}
+{"id": "G090", "q": "What does the Biloli component do for auth?", "relevant": ["RB-2005"], "kind": "fact"}
+{"id": "G091", "q": "What does the Bitere component do for refunds?", "relevant": ["ARC-2014"], "kind": "fact"}
+{"id": "G092", "q": "What does the Paloti component do for analytics?", "relevant": ["REQ-2050"], "kind": "fact"}
+{"id": "G093", "q": "What does the Tadifa component do for search?", "relevant": ["REQ-2008"], "kind": "fact"}
+{"id": "G094", "q": "What does the Katato component do for search?", "relevant": ["REQ-2007"], "kind": "fact"}
+{"id": "G095", "q": "What does the Nomagi component do for catalog?", "relevant": ["ARC-2016"], "kind": "fact"}
+{"id": "G096", "q": "What does the Rakovo component do for support?", "relevant": ["ADR-2030"], "kind": "fact"}
+{"id": "G097", "q": "What does the Naviko component do for cache?", "relevant": ["ARC-2023"], "kind": "fact"}
+{"id": "G098", "q": "What does the Relona component do for subscriptions?", "relevant": ["ADR-2015"], "kind": "fact"}
+{"id": "G099", "q": "What does the Rofogo component do for import?", "relevant": ["RB-2020"], "kind": "fact"}
+{"id": "G100", "q": "What does the Monore component do for audit?", "relevant": ["RB-2018"], "kind": "fact"}
+{"id": "G101", "q": "What happens in checkout when a mikidi alarm is raised?", "relevant": ["REQ-2003"], "kind": "fact"}
+{"id": "G102", "q": "What happens in gateway when a panopo alarm is raised?", "relevant": ["RB-2024"], "kind": "fact"}
+{"id": "G103", "q": "What happens in export when a giporo alarm is raised?", "relevant": ["REQ-2037"], "kind": "fact"}
+{"id": "G104", "q": "What happens in tax when a pabeke alarm is raised?", "relevant": ["RB-2009"], "kind": "fact"}
+{"id": "G105", "q": "What happens in notifications when a kizota alarm is raised?", "relevant": ["ARC-2006"], "kind": "fact"}
+{"id": "G106", "q": "What happens in identity when a vidive alarm is raised?", "relevant": ["REQ-2052"], "kind": "fact"}
+{"id": "G107", "q": "What happens in search when a vedike alarm is raised?", "relevant": ["REQ-2007"], "kind": "fact"}
+{"id": "G108", "q": "What happens in cart when a bagefi alarm is raised?", "relevant": ["REQ-2023"], "kind": "fact"}
+{"id": "G109", "q": "What happens in subscriptions when a ralari alarm is raised?", "relevant": ["RB-2015"], "kind": "fact"}
+{"id": "G110", "q": "What happens in reporting when a bagope alarm is raised?", "relevant": ["RB-2007"], "kind": "fact"}
+{"id": "G111", "q": "What happens in pricing when a pifeke alarm is raised?", "relevant": ["RB-2013"], "kind": "fact"}
+{"id": "G112", "q": "What happens in scheduler when a tatoga alarm is raised?", "relevant": ["REQ-2042"], "kind": "fact"}
+{"id": "G113", "q": "What happens in scheduler when a tezava alarm is raised?", "relevant": ["REQ-2041"], "kind": "fact"}
+{"id": "G114", "q": "What happens in identity when a loteri alarm is raised?", "relevant": ["ADR-2026"], "kind": "fact"}
+{"id": "G115", "q": "What happens in auth when a lamori alarm is raised?", "relevant": ["REQ-2009"], "kind": "fact"}
+{"id": "G116", "q": "What happens in tax when a silado alarm is raised?", "relevant": ["ADR-2009"], "kind": "fact"}
+{"id": "G117", "q": "What happens in cache when a kigipa alarm is raised?", "relevant": ["ARC-2023"], "kind": "fact"}
+{"id": "G118", "q": "What happens in scheduler when a vikasi alarm is raised?", "relevant": ["ADR-2021"], "kind": "fact"}
+{"id": "G119", "q": "What happens in onboarding when a pibive alarm is raised?", "relevant": ["REQ-2057"], "kind": "fact"}
+{"id": "G120", "q": "What happens in subscriptions when a pepoli alarm is raised?", "relevant": ["REQ-2030"], "kind": "fact"}
+{"id": "G121", "q": "What happens in shipping when a mabife alarm is raised?", "relevant": ["REQ-2015"], "kind": "fact"}
+{"id": "G122", "q": "What happens in cache when a mamibi alarm is raised?", "relevant": ["REQ-2045"], "kind": "fact"}
+{"id": "G123", "q": "What happens in onboarding when a pibive alarm is raised?", "relevant": ["REQ-2057"], "kind": "fact"}
+{"id": "G124", "q": "What happens in subscriptions when a pepoli alarm is raised?", "relevant": ["REQ-2030"], "kind": "fact"}
+{"id": "G125", "q": "What happens in queue when a dobebe alarm is raised?", "relevant": ["REQ-2044"], "kind": "fact"}
+{"id": "G126", "q": "What happens in export when a doreka alarm is raised?", "relevant": ["REQ-2038"], "kind": "fact"}
+{"id": "G127", "q": "What happens in import when a lodiso alarm is raised?", "relevant": ["ADR-2020"], "kind": "fact"}
+{"id": "G128", "q": "What happens in cart when a palaga alarm is raised?", "relevant": ["ARC-2012"], "kind": "fact"}
+{"id": "G129", "q": "What happens in shipping when a zebuta alarm is raised?", "relevant": ["RB-2008"], "kind": "fact"}
+{"id": "G130", "q": "What happens in auth when a nezoba alarm is raised?", "relevant": ["REQ-2010"], "kind": "fact"}
+{"id": "G131", "q": "Which ledger document mentions 268 megabytes?", "relevant": ["REQ-2019"], "kind": "fact"}
+{"id": "G132", "q": "Which shipping document mentions 923 records?", "relevant": ["RB-2008"], "kind": "fact"}
+{"id": "G133", "q": "Which cart document mentions 310 minutes?", "relevant": ["ARC-2012"], "kind": "fact"}
+{"id": "G134", "q": "Which cart document mentions 310 minutes?", "relevant": ["ARC-2012"], "kind": "fact"}
+{"id": "G135", "q": "Which billing document mentions 985 records?", "relevant": ["RB-2001"], "kind": "fact"}
+{"id": "G136", "q": "Which analytics document mentions 742 records?", "relevant": ["ARC-2025"], "kind": "fact"}
+{"id": "G137", "q": "Which ledger document mentions 367 records?", "relevant": ["REQ-2020"], "kind": "fact"}
+{"id": "G138", "q": "Which refunds document mentions 602 seconds?", "relevant": ["ADR-2014"], "kind": "fact"}
+{"id": "G139", "q": "Which subscriptions document mentions 388 minutes?", "relevant": ["ADR-2015"], "kind": "fact"}
+{"id": "G140", "q": "Which billing document mentions 338 retries?", "relevant": ["REQ-2002"], "kind": "fact"}
+{"id": "G141", "q": "Which shipping document mentions 845 requests?", "relevant": ["ADR-2008"], "kind": "fact"}
+{"id": "G142", "q": "Which queue document mentions 732 requests?", "relevant": ["ADR-2022"], "kind": "fact"}
+{"id": "G143", "q": "Which sessions document mentions 893 retries?", "relevant": ["REQ-2056"], "kind": "fact"}
+{"id": "G144", "q": "Which export document mentions 975 seconds?", "relevant": ["ARC-2019"], "kind": "fact"}
+{"id": "G145", "q": "Which onboarding document mentions 44 retries?", "relevant": ["ARC-2029"], "kind": "fact"}
+{"id": "G146", "q": "Which media document mentions 899 retries?", "relevant": ["REQ-2034"], "kind": "fact"}
+{"id": "G147", "q": "Which reporting document mentions 305 retries?", "relevant": ["ADR-2007"], "kind": "fact"}
+{"id": "G148", "q": "Which permissions document mentions 572 retries?", "relevant": ["REQ-2054"], "kind": "fact"}
+{"id": "G149", "q": "Which inventory document mentions 580 retries?", "relevant": ["RB-2003"], "kind": "fact"}
+{"id": "G150", "q": "Which gateway document mentions 504 records?", "relevant": ["REQ-2048"], "kind": "fact"}
+{"id": "G151", "q": "Which onboarding document mentions 20 retries?", "relevant": ["RB-2029"], "kind": "fact"}
+{"id": "G152", "q": "Which scheduler document mentions 920 megabytes?", "relevant": ["REQ-2041"], "kind": "fact"}
+{"id": "G153", "q": "Which scheduler document mentions 600 megabytes?", "relevant": ["REQ-2042"], "kind": "fact"}
+{"id": "G154", "q": "Which scheduler document mentions 240 seconds?", "relevant": ["ADR-2021"], "kind": "fact"}
+{"id": "G155", "q": "Which scheduler document mentions 920 megabytes?", "relevant": ["REQ-2041"], "kind": "fact"}
+{"id": "G156", "q": "Which notifications document mentions 462 requests?", "relevant": ["REQ-2012"], "kind": "fact"}
+{"id": "G157", "q": "Which analytics document mentions 491 records?", "relevant": ["RB-2025"], "kind": "fact"}
+{"id": "G158", "q": "Which scheduler document mentions 240 seconds?", "relevant": ["ADR-2021"], "kind": "fact"}
+{"id": "G159", "q": "Which search document mentions 813 retries?", "relevant": ["REQ-2007"], "kind": "fact"}
+{"id": "G160", "q": "Which ledger document mentions 835 megabytes?", "relevant": ["RB-2010"], "kind": "fact"}
+{"id": "G161", "q": "How does search deal with who may open what?", "relevant": ["ADR-2004"], "kind": "paraphrase"}
+{"id": "G162", "q": "How does webhooks deal with periodic copies for restore?", "relevant": ["RB-2011"], "kind": "paraphrase"}
+{"id": "G163", "q": "How does cache deal with how long records are kept?", "relevant": ["ADR-2023"], "kind": "paraphrase"}
+{"id": "G164", "q": "How does tax deal with how long records are kept?", "relevant": ["REQ-2018"], "kind": "paraphrase"}
+{"id": "G165", "q": "How does notifications deal with repeated attempts after errors?", "relevant": ["RB-2006"], "kind": "paraphrase"}
+{"id": "G166", "q": "How does audit deal with waiting limits before giving up?", "relevant": ["ADR-2018"], "kind": "paraphrase"}
+{"id": "G167", "q": "How does inventory deal with repeated attempts after errors?", "relevant": ["RB-2003"], "kind": "paraphrase"}
+{"id": "G168", "q": "How does notifications deal with how long records are kept?", "relevant": ["REQ-2012"], "kind": "paraphrase"}
+{"id": "G169", "q": "How does billing deal with the history of who changed what?", "relevant": ["REQ-2001"], "kind": "paraphrase"}
+{"id": "G170", "q": "How does shipping deal with scrambling stored secrets?", "relevant": ["RB-2008"], "kind": "paraphrase"}
+{"id": "G171", "q": "How does sessions deal with scrambling stored secrets?", "relevant": ["ADR-2028"], "kind": "paraphrase"}
+{"id": "G172", "q": "How does notifications deal with notifying on-call staff of trouble?", "relevant": ["REQ-2011"], "kind": "paraphrase"}
+{"id": "G173", "q": "How does export deal with switching over to a standby node?", "relevant": ["RB-2019"], "kind": "paraphrase"}
+{"id": "G174", "q": "How does checkout deal with repeated attempts after errors?", "relevant": ["REQ-2004"], "kind": "paraphrase"}
+{"id": "G175", "q": "How does search deal with the history of who changed what?", "relevant": ["RB-2004"], "kind": "paraphrase"}
+{"id": "G176", "q": "How does support deal with evolving table layouts?", "relevant": ["RB-2030"], "kind": "paraphrase"}
+{"id": "G177", "q": "How does import deal with waiting limits before giving up?", "relevant": ["REQ-2040"], "kind": "paraphrase"}
+{"id": "G178", "q": "How does onboarding deal with scrambling stored secrets?", "relevant": ["REQ-2057"], "kind": "paraphrase"}
+{"id": "G179", "q": "How does pricing deal with request volume caps?", "relevant": ["ARC-2013"], "kind": "paraphrase"}
+{"id": "G180", "q": "How does audit deal with evolving table layouts?", "relevant": ["RB-2018"], "kind": "paraphrase"}
+{"id": "G181", "q": "How does sessions deal with notifying on-call staff of trouble?", "relevant": ["ARC-2028"], "kind": "paraphrase"}
+{"id": "G182", "q": "How does analytics deal with how long records are kept?", "relevant": ["REQ-2050"], "kind": "paraphrase"}
+{"id": "G183", "q": "How does reporting deal with how long records are kept?", "relevant": ["REQ-2014"], "kind": "paraphrase"}
+{"id": "G184", "q": "How does inventory deal with sizing for growth?", "relevant": ["ARC-2003"], "kind": "paraphrase"}
+{"id": "G185", "q": "How does queue deal with who may open what?", "relevant": ["RB-2022"], "kind": "paraphrase"}
+{"id": "G186", "q": "How does pricing deal with how long records are kept?", "relevant": ["ADR-2013"], "kind": "paraphrase"}
+{"id": "G187", "q": "How does cart deal with notifying on-call staff of trouble?", "relevant": ["ARC-2012"], "kind": "paraphrase"}
+{"id": "G188", "q": "How does pricing deal with who may open what?", "relevant": ["REQ-2026"], "kind": "paraphrase"}
+{"id": "G189", "q": "How does analytics deal with request volume caps?", "relevant": ["ADR-2025"], "kind": "paraphrase"}
+{"id": "G190", "q": "How does shipping deal with who may open what?", "relevant": ["ARC-2008"], "kind": "paraphrase"}
+{"id": "G191", "q": "How does inventory deal with scrambling stored secrets?", "relevant": ["REQ-2005"], "kind": "paraphrase"}
+{"id": "G192", "q": "How does sessions deal with switching over to a standby node?", "relevant": ["REQ-2055"], "kind": "paraphrase"}
+{"id": "G193", "q": "How does onboarding deal with sizing for growth?", "relevant": ["RB-2029"], "kind": "paraphrase"}
+{"id": "G194", "q": "How does import deal with periodic copies for restore?", "relevant": ["REQ-2039"], "kind": "paraphrase"}
+{"id": "G195", "q": "How does tax deal with switching over to a standby node?", "relevant": ["RB-2009"], "kind": "paraphrase"}
+{"id": "G196", "q": "How does export deal with the history of who changed what?", "relevant": ["ARC-2019"], "kind": "paraphrase"}
+{"id": "G197", "q": "How does reporting deal with the history of who changed what?", "relevant": ["RB-2007"], "kind": "paraphrase"}
+{"id": "G198", "q": "How does identity deal with evolving table layouts?", "relevant": ["RB-2026"], "kind": "paraphrase"}
+{"id": "G199", "q": "How does queue deal with repeated attempts after errors?", "relevant": ["REQ-2044"], "kind": "paraphrase"}
+{"id": "G200", "q": "How does permissions deal with periodic copies for restore?", "relevant": ["REQ-2053"], "kind": "paraphrase"}

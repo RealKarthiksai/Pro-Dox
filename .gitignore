@@ -1,0 +1,10 @@
+.venv/
+node_modules/
+.next/
+__pycache__/
+*.db
+.prodox-data/
+*.db-wal
+*.db-shm
+.pytest_cache/
+*.egg-info/

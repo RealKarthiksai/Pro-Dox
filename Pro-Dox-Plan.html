@@ -252,13 +252,16 @@ figure line{stroke:var(--label-3);stroke-width:1.4}
 <tr><td class="id">D-02</td><td>The backend enforces project isolation and role-based access on every request.</td><td>An agent can be manipulated. A server rule cannot be talked around.</td><td><span class="pill approved">Agreed</span></td></tr>
 <tr><td class="id">D-03</td><td>Hybrid standard: ISO 29148, ISO 42010 with arc42, Diátaxis, ADR and OpenAPI, with three profiles.</td><td>Professional depth without forcing every project into certification-level work.</td><td><span class="pill approved">Agreed</span></td></tr>
 <tr><td class="id">D-04</td><td>One canonical, machine-readable schema for every document type.</td><td>Consistent docs for people, reliable parsing for agents and search.</td><td><span class="pill approved">Agreed</span></td></tr>
-<tr><td class="id">D-05</td><td>Doc content lives as Markdown in Git. Pro-Dox stores the index, metadata, approvals and permissions.</td><td>Docs change in the same pull request as code, and customers are never locked in.</td><td><span class="pill review">Proposed</span></td></tr>
-<tr><td class="id">D-06</td><td>The MVP backend is Python only (FastAPI and Temporal workers). Hot paths move to Go only after profiling shows a missed SLO.</td><td>Two languages instead of three. Python owns the AI and parsing tools.</td><td><span class="pill review">Proposed</span></td></tr>
-<tr><td class="id">D-07</td><td>Buy instead of build: WorkOS, Temporal Cloud, Qdrant Cloud, managed Postgres.</td><td>Each one saves weeks. Each sits behind Terraform, so it can be swapped later.</td><td><span class="pill review">Proposed</span></td></tr>
-<tr><td class="id">D-08</td><td>Claude Opus 5.5 for answers and drafts. Claude Haiku 5.5 for bulk tagging and summaries.</td><td>High quality where people read the output, low cost where volume is high.</td><td><span class="pill review">Proposed</span></td></tr>
-<tr><td class="id">D-09</td><td>Anything AI writes starts as Agent proposed or Unverified and needs a person to approve it.</td><td>Stops one wrong document from spreading through every agent that reads it.</td><td><span class="pill review">Proposed</span></td></tr>
-<tr><td class="id">D-10</td><td>MCP is the main agent interface. AGENTS.md and CLAUDE.md are written into each repo.</td><td>Works with any MCP agent today, and agents find the setup on their own.</td><td><span class="pill review">Proposed</span></td></tr>
-<tr><td class="id">D-11</td><td>Single-author editing with a pull request flow at launch. Live co-editing comes after GA.</td><td>Cuts about three weeks of the hardest editor work from the critical path.</td><td><span class="pill review">Proposed</span></td></tr>
+<tr><td class="id">D-05</td><td>Doc content lives as Markdown in Git. Pro-Dox stores the index, metadata, approvals and permissions.</td><td>Docs change in the same pull request as code, and customers are never locked in.</td><td><span class="pill approved">Agreed</span></td></tr>
+<tr><td class="id">D-06</td><td>The MVP backend is Python only (FastAPI and Temporal workers). Hot paths move to Go only after profiling shows a missed SLO.</td><td>Two languages instead of three. Python owns the AI and parsing tools.</td><td><span class="pill approved">Agreed</span></td></tr>
+<tr><td class="id">D-07</td><td>Buy instead of build: WorkOS, Temporal Cloud, Qdrant Cloud, managed Postgres.</td><td>Each one saves weeks. Each sits behind Terraform, so it can be swapped later.</td><td><span class="pill approved">Agreed</span></td></tr>
+<tr><td class="id">D-08</td><td>Model-agnostic: end users bring their own LLM through their agent tool (Claude Code, Cursor, Antigravity, ...) over MCP; server-side providers are optional configuration.</td><td>No lock-in to one vendor; teams pick quality or cost per task.</td><td><span class="pill approved">Agreed</span></td></tr>
+<tr><td class="id">D-09</td><td>Agent-written docs are approved by default. A project can turn on required human approval, and then they start as Agent proposed until a person approves them.</td><td>No review bottleneck by default; teams that need control can opt in.</td><td><span class="pill approved">Agreed</span></td></tr>
+<tr><td class="id">D-10</td><td>MCP is the main agent interface. AGENTS.md and CLAUDE.md are written into each repo.</td><td>Works with any MCP agent today, and agents find the setup on their own.</td><td><span class="pill approved">Agreed</span></td></tr>
+<tr><td class="id">D-11</td><td>Live multi-person editing: several people (and agents) can edit the same doc at once, and saved changes still land in Git.</td><td>Teams work together in real time without overwriting each other.</td><td><span class="pill approved">Agreed</span></td></tr>
+<tr><td class="id">D-12</td><td>Local install: the docs, server and reader app install and run on the user's own computer; no model is downloaded or needed by default (extractive answers plus context packs for the calling agent).</td><td>No API costs, data stays on the machine, anyone can try it in minutes.</td><td><span class="pill approved">Agreed</span></td></tr>
+<tr><td class="id">D-13</td><td>Launch-quality reader for non-technical people: simple local sign-in, search-first home, plain-language labels, guided first run, responsive and accessible.</td><td>People who are not developers can find, read, suggest and approve documents without help or jargon.</td><td><span class="pill approved">Agreed</span></td></tr>
+<tr><td class="id">D-14</td><td>Hybrid structure-aware retrieval (STAIR-inspired, no training): heading hierarchy, vector + BM25, metadata filters, local reranking, cited context packs for the user&#39;s own agent.</td><td>Answers land on the right section with a citation, on a laptop, with no model training.</td><td><span class="pill approved">Agreed</span></td></tr>
 </tbody></table></div>
 <h3>Open questions</h3>
 <div class="tw"><table>
@@ -325,8 +328,7 @@ figure line{stroke:var(--label-3);stroke-width:1.4}
 </tbody></table></div>
 <h3>After GA</h3>
 <ul>
-<li>Live co-editing with Yjs (D-11).</li>
-<li>Self-hosted and on-premises installs.</li>
+<li>Team self-hosting on a shared server (the single-machine install is in scope, D-12).</li>
 <li>Go services for hot paths, only where profiling shows the need.</li>
 <li>Slack and chat history as rationale sources.</li>
 <li>Certification evidence packs for the safety-critical profile.</li>
@@ -376,8 +378,9 @@ figure line{stroke:var(--label-3);stroke-width:1.4}
 <li>Git sync through a GitHub App. A push to <code>docs/</code> updates Pro-Dox. An edit in Pro-Dox opens a pull request.</li>
 <li>Lifecycle states: Draft, In review, Approved, Superseded, Deprecated.</li>
 <li>The reader described in <a href="#reader">Reader interface</a>, where people browse every document by hand.</li>
-<li>A Tiptap editor that saves clean Markdown.</li>
+<li>A CodeMirror 6 Markdown editor with live co-editing over Yjs (D-11); saves go through the normal proposal path into Git.</li>
 <li><code>prodox lint</code>, a validator that runs locally and in CI.</li>
+<li>Simple local sign-in (D-13): people click their name on a &ldquo;Who are you?&rdquo; screen, or type email and password once they set one (<code>prodox set-password</code>); a search-first home, plain-language status labels, a guided first run, and a phone layout with a drawer menu.</li>
 </ul>
 <h3>Exit tests</h3>
 <div class="tw"><table>
@@ -389,6 +392,7 @@ figure line{stroke:var(--label-3);stroke-width:1.4}
 <tr><td class="id">T1-04</td><td>A doc is edited in Pro-Dox</td><td>A pull request opens with the right author and diff</td><td><span class="chip">Integration</span></td></tr>
 <tr><td class="id">T1-05</td><td>Create, review and approve a doc in the browser</td><td>Every state change is correct and recorded</td><td><span class="chip">E2E</span></td></tr>
 <tr><td class="id">T1-06</td><td>Reader quality check</td><td>Lighthouse performance 95+, accessibility 100, zero axe-core violations, full keyboard use</td><td><span class="chip">E2E</span></td></tr>
+<tr><td class="id">T1-07</td><td>Sign in on a local install</td><td>The picker lists only people without a password; a password user must type it, a wrong one is refused, and signing out ends the session</td><td><span class="chip">E2E</span></td></tr>
 </tbody></table></div>
 <p class="risk"><strong>Risk.</strong> The editor changes Markdown formatting on save. <strong>Response.</strong> Limit the editor to the Markdown subset the schema allows, and guard it with golden files (T1-01).</p>
 </section>
@@ -404,6 +408,7 @@ figure line{stroke:var(--label-3);stroke-width:1.4}
 <li>Incremental reindex on every push. Deleted docs leave a tombstone so they never come back in results.</li>
 <li>A code index built with tree-sitter symbols and SCIP references, linked to the docs that mention them.</li>
 <li>A search API with dense and sparse vectors in one query, a reranker, server-added tenant filters, a boost for approved docs, and freshness on every result.</li>
+<li>Structure-aware results: every hit carries its heading path, anchor, parent and child sections, links and a citation, and can be filtered by type, path, owner, tags, audience, language and product version. A local reranker (a deterministic heuristic by default, an optional cross-encoder) runs before the status boosts.</li>
 <li>An embedding model chosen by its score on the golden set.</li>
 <li>A golden set of 200+ questions with known answers, taken from our own docs.</li>
 </ul>
@@ -417,6 +422,10 @@ figure line{stroke:var(--label-3);stroke-width:1.4}
 <tr><td class="id">T2-04</td><td>Search under 50 requests per second</td><td>p95 under 300 ms, LLM time excluded</td><td><span class="chip">Load</span></td></tr>
 <tr><td class="id">T2-05</td><td>Delete a doc, then search for it</td><td>It never appears after reindex</td><td><span class="chip">Integration</span></td></tr>
 <tr><td class="id">T2-06</td><td>Search for an exact ID such as REQ-104</td><td>That requirement is the first result</td><td><span class="chip">Eval</span></td></tr>
+<tr><td class="id">T2-07</td><td>Search for text under a third-level heading</td><td>The hit carries its heading path, anchor, parent and children, and a citation with path, anchor and commit</td><td><span class="chip">Integration</span></td></tr>
+<tr><td class="id">T2-08</td><td>Search with each filter (type, path, owner, tags, audience, language, version)</td><td>Non-matching docs are excluded, filters combine with AND, and no other tenant's doc appears</td><td><span class="chip">Security</span></td></tr>
+<tr><td class="id">T2-09</td><td>Search where one section's heading matches and another only mentions the words</td><td>The heading match ranks first with the heuristic reranker, and a missing cross-encoder falls back to it</td><td><span class="chip">Eval</span></td></tr>
+<tr><td class="id">T2-10</td><td>Ask for an answer context pack with a small token budget</td><td>Sections are numbered and cited, stay within the budget, and suspicious text is removed</td><td><span class="chip">Integration</span></td></tr>
 </tbody></table></div>
 <p class="risk"><strong>Risk.</strong> Search quality is below target. <strong>Response.</strong> Add chunk context and the reranker first, then tune chunk size against the golden set. Re-embed only chunks whose content hash changed, to keep cost down.</p>
 </section>
@@ -428,12 +437,12 @@ figure line{stroke:var(--label-3);stroke-width:1.4}
 <p class="pmeta">Starts after the Phase 2 search API · Covers FR-08 to FR-10, FR-18, NFR-07</p>
 <h3>Build</h3>
 <ul>
-<li>A remote MCP server with OAuth and project-scoped tokens. Tools: <code>search_docs</code>, <code>get_doc</code>, <code>get_context_pack</code>, <code>list_decisions</code>, <code>propose_change</code>, <code>claim_task</code>, <code>release_task</code>, <code>write_handoff</code>.</li>
+<li>A remote MCP server with OAuth and project-scoped tokens. Tools: <code>search_docs</code>, <code>get_doc</code>, <code>get_context_pack</code>, <code>get_answer_context</code> (cited, structure-aware context for the user's own LLM), <code>list_decisions</code>, <code>propose_change</code>, <code>claim_task</code>, <code>release_task</code>, <code>write_handoff</code>.</li>
 <li>Context packs that hold only the requirements, decisions, contracts, conventions and owners a task needs, within a token budget, for the agent's branch.</li>
 <li>AGENTS.md, CLAUDE.md and MCP config generated into each repo through a pull request.</li>
 <li>Provenance on every write: the person or agent, the model, the task and the pull request.</li>
-<li>Agent writes arrive as Agent proposed and wait in the review queue.</li>
-<li>Answers with citations in the reader, using Claude Opus 5.5 with prompt caching.</li>
+<li>Agent writes are approved by default and land in Git with provenance. With required human approval on, they arrive as Agent proposed and wait in the review queue (D-09).</li>
+<li>Answers with citations in the reader, extractive by default; your agent's own LLM writes prose over MCP (D-08, D-12); a server-side provider such as Ollama is optional configuration.</li>
 </ul>
 <h3>Exit tests</h3>
 <div class="tw"><table>
@@ -472,7 +481,7 @@ figure line{stroke:var(--label-3);stroke-width:1.4}
 <tr><td class="id">T4-01</td><td>Scan 5 open-source repos: TypeScript, Python, Go, Java and a monorepo</td><td>Each map completes, under 30 min for 500k lines</td><td><span class="chip">Integration</span></td></tr>
 <tr><td class="id">T4-02</td><td>Reviewers check 200 sampled statements</td><td>80% or more are correct</td><td><span class="chip">Eval</span></td></tr>
 <tr><td class="id">T4-03</td><td>Inspect every generated statement</td><td>100% carry a source link</td><td><span class="chip">Unit</span></td></tr>
-<tr><td class="id">T4-04</td><td>Try to approve a generated doc without a person</td><td>Impossible through any API or tool</td><td><span class="chip">Security</span></td></tr>
+<tr><td class="id">T4-04</td><td>With required human approval on, try to approve a generated doc without a person</td><td>Impossible through any API or tool</td><td><span class="chip">Security</span></td></tr>
 <tr><td class="id">T4-05</td><td>Remove known docs from a test repo</td><td>The gap report lists every one</td><td><span class="chip">Integration</span></td></tr>
 <tr><td class="id">T4-06</td><td>Change a contract in repo A</td><td>Dependent docs in repo B are listed</td><td><span class="chip">Integration</span></td></tr>
 </tbody></table></div>
@@ -624,7 +633,7 @@ figure line{stroke:var(--label-3);stroke-width:1.4}
 <tr><td class="id">FR-07</td><td>Show source, status and last update on every result and answer.</td><td>Must</td><td class="nw">T2-03, T3-05</td></tr>
 <tr><td class="id">FR-08</td><td>Give agents access through an authenticated MCP server with project-scoped tokens.</td><td>Must</td><td class="nw">T3-01, T3-02</td></tr>
 <tr><td class="id">FR-09</td><td>Build a context pack for a task within a token budget.</td><td>Must</td><td class="nw">T3-06</td></tr>
-<tr><td class="id">FR-10</td><td>Label AI-written content Agent proposed or Unverified until a person approves it.</td><td>Must</td><td class="nw">T4-04</td></tr>
+<tr><td class="id">FR-10</td><td>Label AI-written content by provenance. When a project requires human approval, keep it Agent proposed or Unverified until a person approves it.</td><td>Must</td><td class="nw">T4-04</td></tr>
 <tr><td class="id">FR-11</td><td>Draft a knowledge map for an existing repo, with a source link for every statement.</td><td>Should</td><td class="nw">T4-01, T4-03</td></tr>
 <tr><td class="id">FR-12</td><td>Lint requirements for ISO 29148 qualities.</td><td>Should</td><td class="nw">T5-01</td></tr>
 <tr><td class="id">FR-13</td><td>Trace each requirement to its tasks, pull requests, tests and release.</td><td>Should</td><td class="nw">T5-02</td></tr>
@@ -676,7 +685,7 @@ figure line{stroke:var(--label-3);stroke-width:1.4}
 <li><strong>Claim.</strong> An agent asks for task T-42 over MCP. It gets a lease and soft locks on the files and doc sections it plans to touch.</li>
 <li><strong>Load context.</strong> It receives a context pack for its branch: the requirements, decisions, contracts, conventions and owners for this task.</li>
 <li><strong>Work apart.</strong> Each agent has its own branch or git worktree.</li>
-<li><strong>Propose.</strong> Code and doc updates go in one pull request. Agent-written docs arrive as Agent proposed.</li>
+<li><strong>Propose.</strong> Code and doc updates go in one pull request. Agent-written docs are approved by default, or arrive as Agent proposed when the project requires human approval.</li>
 <li><strong>Check.</strong> CI runs the tests, the drift check, the decision conflict check and the secret scan.</li>
 <li><strong>Review and merge.</strong> A person approves, the merge queue lands it, and the index updates.</li>
 <li><strong>Hand off.</strong> The lease is released and a handoff note records what was done and what is left.</li>
@@ -758,7 +767,7 @@ links:
 <tbody>
 <tr class="group"><td colspan="4">Widely known</td></tr>
 <tr><td>Docs drift from the code</td><td>Docs link to code symbols. CI flags stale docs when linked code changes.</td><td class="nw"><a href="#phase-6">6</a></td><td class="nw">T6-04</td></tr>
-<tr><td>Agents get the wrong context, or too much</td><td>Hybrid search, chunk context, reranker, budgeted context packs. Anthropic's 2024 contextual retrieval study cut failed retrievals by 49%, and by 67% with reranking.</td><td class="nw"><a href="#phase-2">2</a>, <a href="#phase-3">3</a></td><td class="nw">T2-01, T3-06</td></tr>
+<tr><td>Agents get the wrong context, or too much</td><td>Hybrid search, chunk context, a local heuristic reranker (cross-encoder opt-in), budgeted context packs. Anthropic's 2024 contextual retrieval study cut failed retrievals by 49%, and by 67% with reranking.</td><td class="nw"><a href="#phase-2">2</a>, <a href="#phase-3">3</a></td><td class="nw">T2-01, T3-06</td></tr>
 <tr><td>Agents overwrite each other</td><td>Task leases, soft locks, one branch per agent, merge queue.</td><td class="nw"><a href="#phase-6">6</a></td><td class="nw">T6-01</td></tr>
 <tr><td>Decisions contradict each other</td><td>Decision registry with a conflict check on every new ADR.</td><td class="nw"><a href="#phase-6">6</a></td><td class="nw">T6-03</td></tr>
 <tr><td>Agents invent APIs or ignore conventions</td><td>Contracts and conventions served over MCP, and checked by machines.</td><td class="nw"><a href="#phase-3">3</a>, <a href="#phase-5">5</a></td><td class="nw">T3-01, T5-04</td></tr>
@@ -777,7 +786,7 @@ links:
 <tr><td>Secrets end up in docs</td><td>Secret scanning on ingest and in CI.</td><td class="nw"><a href="#phase-0">0</a></td><td class="nw">T0-04</td></tr>
 <tr><td>Dependencies across repos</td><td>A workspace graph and shared contracts.</td><td class="nw"><a href="#phase-4">4</a></td><td class="nw">T4-06</td></tr>
 <tr><td>No proof the docs help</td><td>Evals and an agent benchmark in CI.</td><td class="nw"><a href="#phase-2">2</a>, <a href="#phase-3">3</a></td><td class="nw">T2-01, T3-04</td></tr>
-<tr><td>Token cost grows with team size</td><td>Prompt caching, small context packs, Haiku for bulk work.</td><td class="nw"><a href="#phase-3">3</a></td><td class="nw">T3-06</td></tr>
+<tr><td>Token cost grows with team size</td><td>Local models by default (no API cost), small context packs, a cheaper model for bulk work when a paid provider is configured.</td><td class="nw"><a href="#phase-3">3</a></td><td class="nw">T3-06</td></tr>
 </tbody></table></div>
 <h3>Compared with the usual options</h3>
 <div class="tw"><table>
@@ -801,7 +810,7 @@ links:
 <p class="lede-s">Three ways in, one backend, one permission gate in front of all data.</p>
 <figure>
 <div class="scroll">
-<svg viewBox="0 0 860 420" role="img" aria-label="People use the web app over HTTPS, agents use MCP, and the Git host sends push webhooks. Every path from the backend to PostgreSQL, Qdrant, file storage and the Claude API passes one tenant and permission filter.">
+<svg viewBox="0 0 860 420" role="img" aria-label="People use the web app over HTTPS, agents use MCP, and the Git host sends push webhooks. Every path from the backend to PostgreSQL, Qdrant, file storage and the LLM provider (local by default) passes one tenant and permission filter.">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-ah"/></marker></defs>
 <rect class="d-b" x="244" y="14" width="274" height="392" rx="16"/>
 <text class="d-c" x="381" y="394" text-anchor="middle">PRO-DOX BACKEND</text>
@@ -830,7 +839,7 @@ links:
 <g class="node"><rect x="680" y="230" width="170" height="56" rx="12"/></g>
 <text class="d-t" x="765" y="254" text-anchor="middle">Object storage</text><text class="d-s" x="765" y="272" text-anchor="middle">source files</text>
 <g class="node"><rect x="680" y="330" width="170" height="56" rx="12"/></g>
-<text class="d-t" x="765" y="354" text-anchor="middle">Claude API</text><text class="d-s" x="765" y="372" text-anchor="middle">answers and drafts</text>
+<text class="d-t" x="765" y="354" text-anchor="middle">Your agent's LLM</text><text class="d-s" x="765" y="372" text-anchor="middle">via MCP; Ollama opt-in</text>
 
 <line x1="170" y1="68" x2="258" y2="68" marker-end="url(#ah)"/><text class="d-l" x="214" y="60" text-anchor="middle">HTTPS</text>
 <line x1="170" y1="178" x2="258" y2="178" marker-end="url(#ah)"/><text class="d-l" x="214" y="170" text-anchor="middle">MCP, OAuth</text>
@@ -859,18 +868,18 @@ links:
 <tbody>
 <tr><td class="nw">Front end</td><td>Next.js, React, TypeScript</td><td>Large ecosystem, fast first load, easy to hire for.</td></tr>
 <tr><td class="nw">UI parts</td><td>Radix primitives, Tailwind</td><td>Accessible by default, styled to the reader design below.</td></tr>
-<tr><td class="nw">Editor</td><td>Tiptap (ProseMirror)</td><td>Saves clean Markdown. Live co-editing with Yjs can be added after GA.</td></tr>
+<tr><td class="nw">Editor</td><td>CodeMirror 6 + Yjs</td><td>Edits raw Markdown, so Git gets exactly what people typed. Live co-editing over a local pycrdt-websocket server (D-11).</td></tr>
 <tr><td class="nw">Backend</td><td>Python, FastAPI</td><td>One backend language for API and AI work. Generates the OpenAPI file.</td></tr>
 <tr><td class="nw">Jobs</td><td>Temporal</td><td>Long jobs survive crashes and retry on their own.</td></tr>
 <tr><td class="nw">Database</td><td>PostgreSQL 17</td><td>Reliable and transactional. Row-Level Security adds a second isolation layer.</td></tr>
 <tr><td class="nw">Vector search</td><td>Qdrant</td><td>Fast filtered search with dense and sparse vectors in one query.</td></tr>
 <tr><td class="nw">Parsing</td><td>Docling, tree-sitter, SCIP</td><td>Office and PDF files, code symbols and cross-references in many languages.</td></tr>
-<tr><td class="nw">Reranker</td><td>Cross-encoder, such as bge-reranker</td><td>The biggest accuracy gain for the effort in search.</td></tr>
+<tr><td class="nw">Reranker</td><td>Local heuristic by default (no download); opt-in cross-encoder such as MiniLM or bge-reranker</td><td>The biggest accuracy gain for the effort in search.</td></tr>
 <tr><td class="nw">Permissions</td><td>OpenFGA</td><td>Relationship checks based on Google's Zanzibar, the model behind Google Drive sharing.</td></tr>
 <tr><td class="nw">Sign-in</td><td>WorkOS</td><td>SSO, SAML and SCIM for enterprise without building auth.</td></tr>
 <tr><td class="nw">Cache</td><td>Valkey</td><td>Caching, rate limits, sessions.</td></tr>
 <tr><td class="nw">Files</td><td>Cloudflare R2 or S3</td><td>Cheap and durable. R2 has no download fees.</td></tr>
-<tr><td class="nw">AI models</td><td>Claude Opus 5.5, Claude Haiku 5.5</td><td>Opus for answers and drafts, Haiku for bulk tagging. Prompt caching cuts repeat cost.</td></tr>
+<tr><td class="nw">AI models</td><td>Your agent's LLM</td><td>Reached via MCP; Ollama (qwen3:4b), OpenAI-compatible and Anthropic providers are opt-in server configuration (D-08, D-12). No model is downloaded by default.</td></tr>
 <tr><td class="nw">Agent interface</td><td>MCP, official Python SDK</td><td>The standard way coding agents connect to tools.</td></tr>
 <tr><td class="nw">Monitoring</td><td>OpenTelemetry, Grafana, Sentry</td><td>Vendor-neutral traces, metrics and errors from day one.</td></tr>
 <tr><td class="nw">Infrastructure</td><td>Terraform, containers on a managed platform</td><td>Everything as code. Kubernetes only when scale needs it.</td></tr>
