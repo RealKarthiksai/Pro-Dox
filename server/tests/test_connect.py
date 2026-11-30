@@ -1,0 +1,58 @@
+"""Connect-your-agent flow: key creation, live use tracking and disconnect."""
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from prodox import auth, connect, db
+from prodox.errors import ProdoxError
+
+from conftest import World
+
+
+def _create(world: World, who: str, client: str):
+    return world.client.post(world.url("/mcp-config"), headers=world.h(who), json={"client": client})
+
+
+def test_each_client_gets_a_snippet_holding_its_own_key(world: World) -> None:
+    for client in ("claude", "cursor", "antigravity", "other"):
+        r = _create(world, "alice", client)
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body["server_name"].startswith("prodox-") and body["client"] == client
+        raw = json.loads(body["snippet"])["mcpServers"][body["server_name"]]["env"]["PRODOX_TOKEN"] if body["language"] == "json" else body["snippet"]
+        assert "pdx_" in raw and body["where"] and body["steps"]
+    claude = _create(world, "alice", "claude").json()
+    assert claude["language"] == "shell" and claude["snippet"].startswith("claude mcp add prodox-")
+    cursor = _create(world, "alice", "cursor").json()
+    assert json.loads(cursor["snippet"])["mcpServers"][cursor["server_name"]]["type"] == "stdio"
+
+
+def test_only_people_with_token_rights_create_keys(world: World) -> None:
+    assert _create(world, "victor", "cursor").status_code == 403
+    assert _create(world, "agent", "cursor").status_code == 403
+
+
+def test_use_is_tracked_and_disconnect_revokes(world: World) -> None:
+    created = _create(world, "alice", "cursor").json()
+    listed = world.client.get(world.url("/agent-connections"), headers=world.h("alice")).json()
+    assert listed["can_manage"] is True
+    mine = next(c for c in listed["connections"] if c["token_id"] == created["token_id"])
+    assert mine["client"] == "cursor" and mine["last_used_at"] is None
+
+    conn, _ = world.conn()
+    connect.touch_token(conn, created["token_id"], "search_docs")
+    conn.close()
+    listed = world.client.get(world.url("/agent-connections"), headers=world.h("alice")).json()
+    assert next(c for c in listed["connections"] if c["token_id"] == created["token_id"])["last_tool"] == "search_docs"
+
+    assert world.client.delete(world.url(f"/agent-connections/{created['token_id']}"), headers=world.h("victor")).status_code == 403
+    assert world.client.delete(world.url(f"/agent-connections/{created['token_id']}"), headers=world.h("alice")).json() == {"revoked": True}
+    assert world.client.delete(world.url(f"/agent-connections/{created['token_id']}"), headers=world.h("alice")).status_code == 404
+    token = json.loads(created["snippet"])["mcpServers"][created["server_name"]]["env"]["PRODOX_TOKEN"]
+    conn = db.connect(world.settings)
+    with pytest.raises(ProdoxError) as exc:
+        auth.authenticate(conn, token)
+    conn.close()
+    assert exc.value.code == "UNAUTHENTICATED"

@@ -8,13 +8,13 @@ import getpass
 import json
 import os
 import shlex
-import shutil
 import sys
 from pathlib import Path
 from typing import Any
 
 from . import accounts, auth, db, docs, importer, ingest, scaffold
 from .config import Settings
+from .connect import MCP_TOKEN_SCOPES, mcp_entry as _mcp_server_entry
 from .errors import ProdoxError
 
 
@@ -69,16 +69,6 @@ def _cmd_mcp(args: argparse.Namespace, settings: Settings) -> int:
 
 
 MCP_CLIENTS = ("claude", "cursor", "antigravity")
-MCP_TOKEN_SCOPES = ["read", "propose", "claim"]
-
-
-def _mcp_server_entry(settings: Settings, project_id: str, token: str) -> dict[str, Any]:
-    uv = shutil.which("uv")
-    if not uv:
-        raise ProdoxError("NOT_FOUND", "uv is not on PATH; install it from https://docs.astral.sh/uv/getting-started/installation/")
-    return {"command": uv, "args": ["--directory", str(Path(__file__).resolve().parents[1]), "run", "prodox", "mcp"],
-            "env": {"PRODOX_TOKEN": token, "PRODOX_DATA_DIR": str(settings.data_dir), "PRODOX_PROJECT": project_id}}
-
 
 def _cmd_mcp_config(args: argparse.Namespace, settings: Settings) -> int:
     """Prints ready-to-paste MCP client config. Nothing is written to disk: the snippets contain a token."""
