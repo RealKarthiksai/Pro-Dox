@@ -21,6 +21,7 @@ test("GitHub sign-in, repo cards, plain docs, formats, new doc and publish", asy
 
   await page.getByRole("link", { name: "Back to docs" }).click();
   await page.getByRole("link", { name: /Setup guide/ }).click();
+  await page.getByText("Format options").click();
   await page.getByLabel("New format").selectOption("runbook");
   await page.getByRole("button", { name: "Change format" }).click();
   await expect(page.getByTestId("doc-format")).toHaveText("Runbook");
