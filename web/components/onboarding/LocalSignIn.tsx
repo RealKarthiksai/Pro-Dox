@@ -76,7 +76,7 @@ export function LocalSignIn({ onDone, onError }: { onDone: () => void; onError: 
         <Separator className="flex-1" /> or <Separator className="flex-1" />
       </div>
 
-      <Card>
+      <Card className="panel">
         <CardHeader>
           <CardTitle><h2>Sign in with a password</h2></CardTitle>
           <CardDescription>For people who have set a password.</CardDescription>
@@ -96,7 +96,7 @@ export function LocalSignIn({ onDone, onError }: { onDone: () => void; onError: 
         </CardContent>
       </Card>
 
-      <details className="rounded-lg border px-4 py-3 text-sm">
+      <details className="panel px-5 py-3 text-sm">
         <summary id="advanced-token" className="cursor-pointer font-medium">Advanced: use an access token</summary>
         <form
           className="mt-3 grid gap-2"

@@ -21,11 +21,8 @@ export function AgentStatusBadge({ projectId }: { projectId: string }) {
   if (connected === null) return null;
   if (connected) {
     return (
-      <Link href={`/p/${projectId}/connect`} className="inline-flex items-center gap-1.5 text-sm text-foreground">
-        <span aria-hidden="true" className="relative flex size-2">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:animate-none" />
-          <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-        </span>
+      <Link href={`/p/${projectId}/connect`} className="inline-flex items-center gap-2 text-sm text-foreground">
+        <span aria-hidden="true" className="size-2.5 rounded-full bg-success" />
         Agent connected
       </Link>
     );

@@ -2,84 +2,89 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Dark mode follows the operating system, like the plan's palette. Geist is self-hosted by the geist package, so the build still works offline. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* One dark theme. Every font is self-hosted, so the build still works offline. */
+@custom-variant dark (&:where(*));
 
 :root {
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --brand-1: oklch(0.62 0.2 275);
-  --brand-2: oklch(0.68 0.18 305);
-  --brand-3: oklch(0.78 0.12 210);
-  --radius: 0.75rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.2 0.01 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.01 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.01 260);
-  --primary: oklch(0.48 0.17 258);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.005 260);
-  --secondary-foreground: oklch(0.25 0.01 260);
-  --muted: oklch(0.965 0.004 260);
-  --muted-foreground: oklch(0.47 0.01 260);
-  --accent: oklch(0.95 0.02 258);
-  --accent-foreground: oklch(0.25 0.03 258);
-  --destructive: oklch(0.52 0.2 27);
-  --border: oklch(0.9 0.005 260);
-  --input: oklch(0.86 0.005 260);
-  --ring: oklch(0.55 0.17 258);
-  --success: oklch(0.45 0.12 150);
-  --success-soft: oklch(0.95 0.04 150);
-  --warning: oklch(0.47 0.12 60);
-  --warning-soft: oklch(0.96 0.05 80);
-  --info: oklch(0.45 0.15 258);
-  --info-soft: oklch(0.95 0.03 258);
-  --agent: oklch(0.45 0.16 305);
-  --agent-soft: oklch(0.95 0.03 305);
-  --danger-soft: oklch(0.95 0.03 27);
-  color-scheme: light;
+  --radius: 1rem;
+  --background: #07080C;
+  --foreground: #F4F5F8;
+  --surface-1: #0E1016;
+  --surface-2: #161923;
+  --surface-3: #1F2430;
+  --card: var(--surface-1);
+  --card-foreground: #F4F5F8;
+  --popover: #12151D;
+  --popover-foreground: #F4F5F8;
+  --primary: #F4F5F8;
+  --primary-foreground: #07080C;
+  --secondary: var(--surface-2);
+  --secondary-foreground: #F4F5F8;
+  --muted: var(--surface-2);
+  --muted-foreground: #A3A9B8;
+  --accent: var(--surface-2);
+  --accent-foreground: #F4F5F8;
+  --border: rgb(255 255 255 / .09);
+  --input: #6E7688;
+  --ring: #FF7A45;
+  /* The one accent: the primary call to action and the focus ring. */
+  --glow: #FF7A45;
+  --on-glow: #07080C;
+  /* Lit means "cited or matched" and nothing else. */
+  --lit: #FFD166;
+  --on-lit: #07080C;
+  --success: #7EE2A8;
+  --warning: #FFC46B;
+  --destructive: #FF8A7A;
+  --agent: #6FE3D6;
+  --info: #F4F5F8;
+  --success-soft: color-mix(in srgb, var(--success) 14%, var(--surface-1));
+  --warning-soft: color-mix(in srgb, var(--warning) 14%, var(--surface-1));
+  --danger-soft: color-mix(in srgb, var(--destructive) 14%, var(--surface-1));
+  --agent-soft: color-mix(in srgb, var(--agent) 14%, var(--surface-1));
+  --info-soft: var(--surface-2);
+  /* Project hues. Text on a hue fill is --on-lobe. */
+  --on-lobe: #07080C;
+  --lobe-1: #FF7A4D;
+  --lobe-2: #A6E36B;
+  --lobe-3: #FF8FB1;
+  --lobe-4: #4FE0D0;
+  --lobe-5: #F0C98A;
+  --lobe-6: #7CC4FF;
+  --highlight: inset 0 1px 0 rgb(255 255 255 / .06);
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.17 0.005 260);
-    --foreground: oklch(0.96 0 0);
-    --card: oklch(0.21 0.006 260);
-    --card-foreground: oklch(0.96 0 0);
-    --popover: oklch(0.22 0.006 260);
-    --popover-foreground: oklch(0.96 0 0);
-    --primary: oklch(0.74 0.13 255);
-    --primary-foreground: oklch(0.17 0.02 260);
-    --secondary: oklch(0.27 0.006 260);
-    --secondary-foreground: oklch(0.96 0 0);
-    --muted: oklch(0.25 0.006 260);
-    --muted-foreground: oklch(0.75 0.01 260);
-    --accent: oklch(0.3 0.03 258);
-    --accent-foreground: oklch(0.96 0 0);
-    --destructive: oklch(0.72 0.17 25);
-    --border: oklch(1 0 0 / 12%);
-    --input: oklch(1 0 0 / 18%);
-    --ring: oklch(0.7 0.13 255);
-    --success: oklch(0.8 0.14 150);
-    --success-soft: oklch(0.3 0.05 150);
-    --warning: oklch(0.83 0.12 75);
-    --warning-soft: oklch(0.32 0.05 75);
-    --info: oklch(0.8 0.1 255);
-    --info-soft: oklch(0.3 0.05 258);
-    --agent: oklch(0.8 0.12 305);
-    --agent-soft: oklch(0.3 0.06 305);
-    --danger-soft: oklch(0.3 0.06 27);
-    --brand-1: oklch(0.72 0.17 275);
-    --brand-2: oklch(0.76 0.15 305);
-    --brand-3: oklch(0.84 0.1 210);
-    color-scheme: dark;
-  }
+@theme static {
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);
+}
+
+@theme {
+  --default-transition-duration: 180ms;
+  --default-transition-timing-function: cubic-bezier(.16, 1, .3, 1);
+  --default-border-width: 1px;
+  /* 12 inner and inputs, 16 menus, 24 cards and panels; pills use rounded-full. */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 24px;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm--line-height: 1.5;
+  --text-base--line-height: 1.55;
+  --shadow-float: 0 24px 60px rgb(0 0 0 / .45);
+  --shadow-panel: inset 0 1px 0 rgb(255 255 255 / .06), 0 24px 60px rgb(0 0 0 / .45);
 }
 
 @theme inline {
-  --font-heading: var(--font-sans);
+  --font-display: var(--font-display), var(--font-sans);
+  --font-heading: var(--font-display), var(--font-sans);
+  --font-reading: var(--font-reading), Georgia, serif;
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --color-ring: var(--ring);
@@ -109,30 +114,110 @@
   --color-agent: var(--agent);
   --color-agent-soft: var(--agent-soft);
   --color-danger-soft: var(--danger-soft);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --animate-shine: shine var(--duration) infinite linear;
-  @keyframes shine {
-  0% {
-    background-position: 0% 0%;
-    }
-  50% {
-    background-position: 100% 100%;
-    }
-  to {
-    background-position: 0% 0%;
-    }
-  }
+  --color-lit: var(--lit);
+  --color-on-lit: var(--on-lit);
+  --color-on-lobe: var(--on-lobe);
+  --color-glow: var(--glow);
+  --color-on-glow: var(--on-glow);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-lobe-1: var(--lobe-1);
+  --color-lobe-2: var(--lobe-2);
+  --color-lobe-3: var(--lobe-3);
+  --color-lobe-4: var(--lobe-4);
+  --color-lobe-5: var(--lobe-5);
+  --color-lobe-6: var(--lobe-6);
 }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  html { @apply font-sans; scrollbar-gutter: stable; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body { @apply bg-background text-foreground antialiased; }
-  a { @apply text-primary; }
+  html { @apply font-sans; scrollbar-gutter: stable; scroll-behavior: smooth; scroll-padding-bottom: 96px; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-background text-base text-foreground antialiased; }
+  /* Static grain, so wide dark gradients do not band. */
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .02; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  ::selection { background: var(--glow); color: var(--on-glow); }
+  h1, h2, h3 { @apply font-display; letter-spacing: -.03em; text-wrap: balance; }
+  a { color: inherit; }
+  /* A link with no classes is a text link; links that carry classes style themselves (cards, pills) or add `link`. */
+  a:not([class]) { @apply link; }
+}
+
+@utility link {
+  color: var(--foreground);
+  text-decoration: underline 2px var(--input);
+  text-underline-offset: 4px;
+  &:hover { text-decoration-color: var(--lit); }
+}
+
+/* Type scale. d1 and d2 are for page headlines only. */
+@utility text-d1 { font-family: var(--font-display), var(--font-sans); font-size: clamp(3rem, 6.4vw, 6rem); line-height: .94; font-weight: 700; letter-spacing: -.045em; text-wrap: balance; }
+@utility text-d2 { font-family: var(--font-display), var(--font-sans); font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1; font-weight: 700; letter-spacing: -.04em; text-wrap: balance; }
+@utility text-h2 { font-family: var(--font-display), var(--font-sans); font-size: 1.75rem; line-height: 1.15; font-weight: 700; letter-spacing: -.03em; text-wrap: balance; }
+@utility text-h3 { font-family: var(--font-display), var(--font-sans); font-size: 1.25rem; line-height: 1.25; font-weight: 700; letter-spacing: -.03em; text-wrap: balance; }
+
+/* A real count raised beside a heading. */
+@utility sup-count { font-family: var(--font-mono); font-size: .4em; font-weight: 400; letter-spacing: 0; vertical-align: super; line-height: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+
+/* A pill inside a headline; add a lobe or lit fill, and a min-width so the count never shifts the line. */
+@utility headline-chip { display: inline-flex; align-items: center; justify-content: center; height: .78em; padding-inline: .28em; border-radius: 999px; color: var(--on-lobe); line-height: 1; vertical-align: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* A card: lifted off the page by its top edge and its shadow rather than by colour. */
+@utility panel {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: var(--highlight), 0 24px 60px rgb(0 0 0 / .45);
+}
+
+/* A floating bar: glass. */
+@utility panel-float {
+  background: color-mix(in srgb, var(--surface-1) 78%, transparent);
+  border: 1px solid var(--border);
+  box-shadow: var(--highlight), 0 24px 60px rgb(0 0 0 / .45);
+  backdrop-filter: blur(20px) saturate(1.3);
+}
+
+/* Light that follows the pointer, in --hue if one is set. The pointer comes from lib/spotlight.ts. */
+@utility spotlight {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms var(--ease-out);
+    background: radial-gradient(18rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--hue, #fff) 13%, transparent), transparent 70%);
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms var(--ease-out);
+    background: radial-gradient(14rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--hue, #fff) 85%, transparent), transparent 70%);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  &:hover::before, &:hover::after, &:focus-visible::before, &:focus-visible::after { opacity: 1; }
+}
+
+/* One soft light behind a page, in --hue (the project) or else the glow. Place it with --light-x and --light-y. */
+@utility hue-light {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(64rem 44rem at var(--light-x, 50%) var(--light-y, -6%), color-mix(in srgb, var(--hue, var(--glow)) 14%, transparent), transparent 72%);
+  }
 }
 
 /* Unlayered and important: kit components set `outline-none`, but every keyboard stop needs a visible ring (WCAG 2.4.7). */
@@ -144,31 +229,42 @@ main:focus-visible { outline: none !important; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-.text-gradient { background: linear-gradient(90deg, var(--brand-1), var(--brand-2), var(--brand-3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.bg-dots {
-  background-image: radial-gradient(var(--border) 1px, transparent 1px);
-  background-size: 20px 20px;
-  mask-image: linear-gradient(to bottom, #000 30%, transparent);
-  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+/* A repo card morphs into its page; the page itself swaps at once, and clicks pass through the overlay. */
+::view-transition { pointer-events: none; }
+::view-transition-group(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(root) { display: none; }
+::view-transition-group(.morph), ::view-transition-old(.morph), ::view-transition-new(.morph) { animation-duration: 420ms; animation-timing-function: var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
 }
 
-.skip-link { position: absolute; left: 8px; top: -48px; z-index: 100; padding: 8px 14px; border-radius: 8px; background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.skip-link { position: absolute; left: 8px; top: -56px; z-index: 100; padding: 10px 18px; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
 .skip-link:focus { top: 8px; }
 
+/* Room under the page so the floating island never covers the last line; on phones it gives way to the keyboard. */
+body:has(.island) #main { padding-bottom: 96px; }
+@media (max-width: 767px) {
+  body:has(input:focus, textarea:focus, .cm-focused) .island { display: none; }
+}
+
 /* Rendered Markdown */
-.prose { font-size: 17px; line-height: 1.65; }
+.prose { max-width: 66ch; font-family: var(--font-reading), Georgia, serif; font-size: 1.0625rem; line-height: 1.65; }
+@media (min-width: 768px) { .prose { font-size: 1.1875rem; line-height: 1.7; } }
 .prose h1 { display: none; }
-.prose h2 { margin: 2.5rem 0 .75rem; font-size: 1.6rem; line-height: 1.25; font-weight: 600; letter-spacing: -.015em; scroll-margin-top: 7rem; }
-.prose h3 { margin: 2rem 0 .5rem; font-size: 1.25rem; line-height: 1.3; font-weight: 600; scroll-margin-top: 7rem; }
+.prose h2 { margin: 3rem 0 .75rem; font-size: 1.75rem; line-height: 1.15; font-weight: 700; scroll-margin-top: 8.5rem; }
+.prose h3 { margin: 2rem 0 .5rem; font-size: 1.25rem; line-height: 1.25; font-weight: 700; scroll-margin-top: 8.5rem; }
 .prose p, .prose li { margin: 0 0 .9rem; }
 .prose ul, .prose ol { padding-left: 1.5rem; margin: 0 0 .9rem; }
 .prose ul { list-style: disc; }
 .prose ol { list-style: decimal; }
-.prose a { text-decoration: underline; text-underline-offset: 2px; }
-.prose code { font-family: var(--font-mono); font-size: .88em; padding: 1px 5px; border-radius: 5px; background: var(--muted); }
-.prose pre { overflow-x: auto; padding: 14px 16px; border-radius: 12px; background: var(--muted); border: 1px solid var(--border); }
+.prose a { @apply link; }
+.prose code { font-family: var(--font-mono); font-size: .85em; padding: 1px 5px; border-radius: 6px; background: var(--muted); }
+.prose pre { overflow-x: auto; padding: 16px; border-radius: 16px; background: var(--surface-1); border: 1px solid var(--border); line-height: 1.55; }
 .prose pre code { padding: 0; background: none; }
-.prose table { width: 100%; border-collapse: collapse; margin: 0 0 1.25rem; font-size: 15px; }
+.prose table { width: 100%; border-collapse: collapse; margin: 0 0 1.25rem; font-family: var(--font-sans); font-size: 15px; line-height: 1.5; }
 .prose th, .prose td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .prose th { font-size: 13px; color: var(--muted-foreground); }
-.prose blockquote { margin: 0 0 .9rem; padding-left: 1rem; border-left: 3px solid var(--border); color: var(--muted-foreground); }
+.prose blockquote { margin: 0 0 .9rem; padding-left: 1rem; border-left: 3px solid var(--input); color: var(--muted-foreground); }
+/* The section a citation points to: a static bar, never an animation. */
+.prose [data-cited] { position: relative; }
+.prose [data-cited]::before { content: ""; position: absolute; inset-block: 0; left: -1rem; width: 4px; border-radius: 2px; background: var(--lit); }

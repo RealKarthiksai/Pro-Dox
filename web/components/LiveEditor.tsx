@@ -12,8 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
+import { useIsland } from "@/lib/island";
 import { displayName, friendlyError, LABELS } from "@/lib/labels";
 import { CLOSE_MESSAGES, fetchTicket, roomName, saveRoom, TICKET_REFRESH_MS, userColor, WS_BASE, type SavedProposal } from "@/lib/collab";
+import { ChangeCheck } from "./repo/ChangeCheck";
 
 interface Props {
   projectId: string;
@@ -21,7 +23,11 @@ interface Props {
   branch: string;
   onProposed: (proposal: SavedProposal) => void;
   onClose: () => void;
-  /** Plain "Save" wording when saves go live without review. */
+  /** The saved text, to show what changed. */
+  original: string;
+  /** What saving does, shown above the button. */
+  note: string;
+  /** The button's wording when saves go live without review. */
   saveLabel?: string;
 }
 
@@ -32,13 +38,20 @@ interface Peer {
 }
 
 const theme = EditorView.theme({
-  "&": { minHeight: "360px", fontSize: "14px" },
-  ".cm-scroller": { fontFamily: "var(--font-mono)", lineHeight: "1.5" },
+  "&": { minHeight: "360px", fontSize: "15px" },
+  ".cm-scroller": { fontFamily: "var(--font-mono)", lineHeight: "1.6" },
+  ".cm-content": { caretColor: "var(--foreground)", padding: "12px 0" },
+  // The kit's syntax colours are made for white paper: dark on dark otherwise. Weight and slant stay.
+  ".cm-line span[class^='ͼ']": { color: "inherit", textDecoration: "none" },
+  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--foreground)" },
+  ".cm-gutters": { backgroundColor: "transparent", color: "var(--muted-foreground)", border: "none" },
+  ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "color-mix(in srgb, var(--muted) 60%, transparent)" },
+  ".cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground": { backgroundColor: "color-mix(in srgb, var(--foreground) 22%, transparent)" },
   "&.cm-focused": { outline: "none" },
 });
 
 /** Live Markdown editor: everyone in the room types into one Y.Text; "Propose change" saves the merged text. */
-export function LiveEditor({ projectId, docId, branch, onProposed, onClose, saveLabel }: Props) {
+export function LiveEditor({ projectId, docId, branch, onProposed, onClose, original, note, saveLabel }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const ydocRef = useRef<Y.Doc | null>(null);
   const [connected, setConnected] = useState(false);
@@ -49,6 +62,13 @@ export function LiveEditor({ projectId, docId, branch, onProposed, onClose, save
   const [peers, setPeers] = useState<Peer[]>([]);
   const [rationale, setRationale] = useState("");
   const [busy, setBusy] = useState(false);
+  const [text, setText] = useState<Y.Text | null>(null);
+  const { hide, show } = useIsland();
+
+  useEffect(() => {
+    hide("editing");
+    return () => show("editing");
+  }, [hide, show]);
 
   useEffect(() => {
     let cancelled = false;
@@ -114,7 +134,8 @@ export function LiveEditor({ projectId, docId, branch, onProposed, onClose, save
               doc: ytext.toString(),
               extensions: [
                 basicSetup,
-                markdown(),
+                // Without underlined headings, the last line of a header block ("---" below it) is not shown as one.
+                markdown({ extensions: [{ remove: ["SetextHeading"] }] }),
                 theme,
                 // Wrapped lines never scroll sideways: a scrollable region without its own focus stop fails axe.
                 EditorView.lineWrapping,
@@ -124,6 +145,7 @@ export function LiveEditor({ projectId, docId, branch, onProposed, onClose, save
               ],
             }),
           });
+          setText(ytext);
           setReady(true);
         });
         refresh = window.setInterval(() => {
@@ -184,14 +206,16 @@ export function LiveEditor({ projectId, docId, branch, onProposed, onClose, save
         </span>
       </div>
       {fatal && <p role="alert" className="text-sm text-destructive">{fatal}</p>}
-      <div ref={host} className="min-h-[360px] overflow-hidden rounded-xl border bg-background" />
+      <div ref={host} className="min-h-[360px] overflow-hidden rounded-lg border border-input bg-card focus-within:border-foreground" />
       <div className="grid gap-2">
         <Label htmlFor="why">{LABELS.rationale}</Label>
         <Input id="why" value={rationale} onChange={(e) => setRationale(e.target.value)} placeholder="For example: fixed the retry limit" />
       </div>
+      {text && <ChangeCheck original={original} text={text} />}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <p className="text-sm text-muted-foreground">{note}</p>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={propose} disabled={busy || !ready || fatal !== null}>{busy ? (saveLabel ? "Saving" : "Sending") : saveLabel ?? "Send for review"}</Button>
+        <Button onClick={propose} disabled={busy || !ready || fatal !== null}>{busy ? (saveLabel === "Save" ? "Saving" : "Sending") : saveLabel ?? "Send for review"}</Button>
         <Button variant="outline" onClick={close}>Close editor</Button>
       </div>
     </section>

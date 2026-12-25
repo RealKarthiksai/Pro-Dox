@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import { Example } from "@/components/how/Example";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AnswerContext, api, getAnswerContext, getToken, Me, Project, searchExplained, SearchHit } from "@/lib/api";
 import { friendlyError } from "@/lib/labels";
+import { Bands } from "./Bands";
 import { WhyChips } from "./WhyChips";
 
 /** The project the visitor came from: `?project=<id>`, else the reader page they followed a link from. */
@@ -40,21 +42,21 @@ export function TryIt() {
       .catch(() => setSignedIn(false));
   }, []);
 
-  if (signedIn === null) return <p className="text-sm text-muted-foreground">Loading...</p>;
+  if (signedIn === null) return <p role="status" className="text-sm text-muted-foreground">Loading...</p>;
   if (!signedIn) {
     return (
-      <p className="text-sm">
-        <Link href="/" className="font-semibold underline underline-offset-4">
-          Sign in and open a repo
-        </Link>{" "}
-        to try this on your own docs.
-      </p>
+      <div className="space-y-5">
+        <Example />
+        <p className="text-sm">
+          <Link href="/" className="link font-semibold">Sign in and open a repo</Link> to try this on your own docs.
+        </p>
+      </div>
     );
   }
   if (!projects?.length) {
     return (
       <p className="text-sm">
-        <Link href="/home" className="font-semibold underline underline-offset-4">
+        <Link href="/home" className="link font-semibold">
           Open a repo
         </Link>{" "}
         first, then come back to try it.
@@ -81,10 +83,10 @@ export function TryIt() {
 
   return (
     <div className="space-y-4">
-      <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+      <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <label className="text-sm font-medium">
           Repo to search
-          <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className="mt-1 block h-10 rounded-lg border bg-background px-2 text-sm">
+          <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className="mt-1 block h-11 w-full rounded-lg border border-input bg-card px-3 text-sm sm:w-auto">
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -102,21 +104,27 @@ export function TryIt() {
       </form>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {hits && hits.length === 0 && <p className="text-sm text-muted-foreground">Nothing matches. Try a shorter word.</p>}
-      {hits && hits.length > 0 && (
-        <ul aria-label="Why each result matched" className="space-y-2">
-          {hits.map((h) => (
-            <li key={`${h.doc_id}#${h.heading}`} className="rounded-lg border bg-card p-3">
-              <p className="text-sm font-semibold">{h.title}</p>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                <WhyChips hit={h} />
-              </div>
-            </li>
-          ))}
-        </ul>
+      {hits && pack && hits.length > 0 && (
+        <>
+          <Bands hits={hits} pack={pack} />
+          <div>
+            <h3 className="mb-2 text-h3">Why each result matched</h3>
+            <ul aria-label="Why each result matched" className="space-y-2">
+              {hits.map((h) => (
+                <li key={`${h.doc_id}#${h.heading}`} className="rounded-lg border bg-card p-3">
+                  <p className="text-sm font-semibold">{h.title}</p>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    <WhyChips hit={h} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
       )}
       {pack && pack.items.length > 0 && (
         <div>
-          <h3 className="mb-2 text-sm font-semibold">What your agent would read</h3>
+          <h3 className="mb-2 text-h3">What your agent would read</h3>
           <ol className="space-y-2">
             {pack.items.map((it) => (
               <li key={`${it.doc_id}#${it.n}`} className="rounded-lg border bg-card p-3 text-sm">

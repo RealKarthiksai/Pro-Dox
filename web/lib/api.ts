@@ -117,6 +117,16 @@ export const createMcpConfig = (pid: string, client: AgentClient) => api<McpConf
 export const listAgentConnections = (pid: string) => api<AgentConnections>(`/api/projects/${pid}/agent-connections`);
 export const disconnectAgent = (pid: string, tokenId: string) => api<{ revoked: boolean }>(`/api/projects/${pid}/agent-connections/${encodeURIComponent(tokenId)}`, { method: "DELETE" });
 
+/**
+ * One doc on the brain map. `tokens` is an estimate (4 characters is about 1 token); `text_key` is equal for docs with exactly
+ * the same text (null when blank); `unpublished` means saved here but not sent to GitHub yet.
+ */
+export interface GraphNode { doc_id: string; title: string; path: string; type: string; status: string; stale: boolean; tokens: number; text_key: string | null; unpublished: boolean }
+export interface GraphEdge { source: string; target: string; kind: string }
+export interface ProjectGraph { project_id: string; branch: string; nodes: GraphNode[]; edges: GraphEdge[]; total_tokens: number }
+export const getProjectGraph = (pid: string, branch?: string) =>
+  api<ProjectGraph>(`/api/projects/${pid}/graph${branch ? `?${new URLSearchParams({ branch })}` : ""}`);
+
 /** A hit tagged with the project it came from (home search spans every visible project). */
 export interface ProjectHit extends SearchHit {
   project: Project;
@@ -149,6 +159,36 @@ export interface Proposal {
   created_at?: string;
   content: string;
 }
+
+/** A suggested or saved change as it is listed, in any state, without its text. */
+export interface ProposalSummary extends Omit<Proposal, "content" | "created_at"> {
+  branch: string;
+  state: string;
+  created_at: string;
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_note: string | null;
+}
+/** `state` "" lists every state. */
+export const listProposals = (pid: string, state = "") =>
+  api<ProposalSummary[]>(`/api/projects/${pid}/proposals?${new URLSearchParams({ state })}`);
+
+export interface DocTask { id: string; title: string; kind: string; state: string; requirement_ids: string[]; doc_id: string | null; paths: string[]; holder: string | null; lease_active: boolean; created_at: string }
+export const listTasks = (pid: string) => api<DocTask[]>(`/api/projects/${pid}/tasks`);
+
+/** What an agent left for the next one when it stopped working on a task. */
+export interface Handoff { id: number; task_id: string; task_title: string | null; summary: string; done: string[]; next_steps: string[]; actor: string | null; created_at: string }
+export const listHandoffs = (pid: string, limit = 50) => api<Handoff[]>(`/api/projects/${pid}/handoffs?${new URLSearchParams({ limit: String(limit) })}`);
+
+export interface BranchInfo { branch: string; head_commit: string | null; synced_at: string | null }
+export const listBranches = (pid: string) => api<BranchInfo[]>(`/api/projects/${pid}/branches`);
+
+export interface DecisionSummary { doc_id: string; title: string; status: string; path: string; topics: string[]; decision: string; supersedes: string[] }
+export const listDecisions = (pid: string, branch: string) =>
+  api<DecisionSummary[]>(`/api/projects/${pid}/decisions?${new URLSearchParams({ status: "all", branch })}`);
+
+export interface GapReport { profile: string; branch: string; items: { type: string; label: string; present: boolean; satisfied_by: string | null }[]; missing: string[]; coverage: number }
+export const getGapReport = (pid: string, branch: string) => api<GapReport>(`/api/projects/${pid}/gap-report?${new URLSearchParams({ branch })}`);
 
 export interface Account {
   email: string;

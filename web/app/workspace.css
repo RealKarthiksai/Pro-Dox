@@ -1,0 +1,53 @@
+/* The project workspace: panes that scroll on their own over one light in the project's colour; the page itself never scrolls. */
+html:has(.project-shell) { scrollbar-gutter: auto; }
+.project-shell { --light-x: 6%; --light-y: -8%; }
+body:has(.workspace.workspace) #main { padding-bottom: 0; }
+.workspace .prose :is(h2, h3) { scroll-margin-top: 4.5rem; }
+.pane-scroll { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .14) transparent; overscroll-behavior: contain; }
+.pane-scroll:focus-visible { outline-offset: -3px; }
+
+/* Rail: dark, lit from its top corner by the project. */
+.rail { background: radial-gradient(22rem 17rem at 0% 0%, color-mix(in srgb, var(--hue, var(--glow)) 14%, transparent), transparent 75%), color-mix(in srgb, var(--surface-1) 86%, var(--background)); }
+.rail-row { position: relative; display: flex; min-height: 2rem; width: 100%; align-items: center; gap: .625rem; border-radius: 10px; padding: .25rem .625rem; text-align: left; font-size: .875rem; line-height: 1.25; color: var(--muted-foreground); text-decoration: none; transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out); }
+@media (pointer: coarse) { .rail-row { min-height: 2.75rem; font-size: .9375rem; } }
+@media (hover: hover) { .rail-row:hover { background: rgb(255 255 255 / .05); color: var(--foreground); } }
+.rail-row[aria-current] { background: color-mix(in srgb, var(--hue, var(--glow)) 13%, transparent); color: var(--foreground); font-weight: 500; }
+.rail-row[aria-current]::before { content: ""; position: absolute; left: -.5rem; inset-block: .4rem; width: 3px; border-radius: 3px; background: var(--hue, var(--glow)); box-shadow: 0 0 12px color-mix(in srgb, var(--hue, var(--glow)) 70%, transparent); }
+.rail-row svg { color: color-mix(in srgb, currentColor 78%, transparent); }
+.rail-row[aria-current] svg { color: var(--hue, var(--glow)); }
+.rail-count { margin-left: auto; flex: none; font-family: var(--font-mono); font-size: .75rem; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+.tree-toggle { display: grid; place-items: center; flex: none; width: 1.5rem; min-height: 2rem; border-radius: 8px; color: var(--muted-foreground); }
+.tree-toggle:hover { color: var(--foreground); background: rgb(255 255 255 / .05); }
+@media (pointer: coarse) { .tree-toggle { width: 2.75rem; min-height: 2.75rem; } }
+
+/* A small light in the project's colour. */
+.orb { display: block; border-radius: 999px; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--hue) 55%, #fff), var(--hue) 62%); box-shadow: 0 0 14px color-mix(in srgb, var(--hue) 55%, transparent); }
+
+/* A doc in the feed. The title's link covers the card, so the whole card opens it; what needs the pointer itself sits above. */
+.post { border: 1px solid var(--border); border-radius: 16px; background: color-mix(in srgb, var(--surface-1) 88%, transparent); box-shadow: var(--highlight); transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out); }
+@media (hover: hover) { .post:hover { background: color-mix(in srgb, var(--surface-2) 72%, var(--surface-1)); } }
+.post[data-open] { border-color: color-mix(in srgb, var(--hue) 55%, transparent); background: color-mix(in srgb, var(--hue) 9%, var(--surface-1)); }
+.post[data-pointed] { border-color: var(--hue); }
+.post-cover::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+.post-cover:focus-visible { outline: none !important; }
+.post:has(.post-cover:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* Rows off screen cost nothing to draw but stay in the tab order and in find-in-page. */
+.post-row { content-visibility: auto; contain-intrinsic-size: auto 132px; padding: 5px; margin-inline: -5px; }
+.event-row { content-visibility: auto; contain-intrinsic-size: auto 104px; }
+
+@keyframes post-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes thread-in { from { opacity: 0; transform: translateX(28px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .post-row:nth-child(-n + 12) { animation: post-in 320ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 24ms); }
+  .thread-in { animation: thread-in 320ms var(--ease-out) backwards; }
+}
+
+/* The composer floats over the end of the feed, which fades out under it. */
+.composer-fade { background: linear-gradient(to top, var(--background) 18%, color-mix(in srgb, var(--background) 78%, transparent) 62%, transparent); }
+
+/* The open doc: nothing moves and nothing shines here. */
+.reader { background: color-mix(in srgb, var(--surface-1) 55%, var(--background)); }
+.reader-title { font-family: var(--font-display), var(--font-sans); font-size: clamp(1.875rem, 5.2cqi, 3rem); line-height: 1.04; font-weight: 700; letter-spacing: -.035em; text-wrap: balance; }
+.reader .prose { color: #E4E6EC; }
+.reader .prose :is(h2, h3, h4, strong, th) { color: var(--foreground); }

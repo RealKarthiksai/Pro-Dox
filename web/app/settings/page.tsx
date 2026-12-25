@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { ErrorState, LoadingState } from "@/components/States";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Formats } from "@/components/settings/Formats";
 import { api, FormatCard, getToken, Project } from "@/lib/api";
 import { friendlyError } from "@/lib/labels";
 import { usePageTitle } from "@/lib/title";
@@ -25,10 +25,10 @@ function DefaultFormat({ project, formats }: { project: Project; formats: Format
     }
   };
   return (
-    <section aria-labelledby="default-title" className="space-y-2 rounded-xl border p-4">
-      <h2 id="default-title" className="text-lg font-semibold">Default format for new docs in {project.name}</h2>
+    <section aria-labelledby="default-title" className="space-y-2 rounded-xl border bg-card p-5">
+      <h2 id="default-title" className="text-h3">Default format for new docs in {project.name}</h2>
       <label htmlFor="default-format" className="block text-sm">New docs start as</label>
-      <select id="default-format" className="h-10 rounded-md border bg-background px-3" value={value}
+      <select id="default-format" className="h-11 rounded-lg border border-input bg-background px-3" value={value}
         disabled={!project.can?.settings} onChange={(e) => void save(e.target.value)}>
         {choices.map((f) => <option key={f.key} value={f.key}>{f.name}</option>)}
       </select>
@@ -64,7 +64,7 @@ function RequireApproval({ project }: { project: Project }) {
           aria-checked={on}
           disabled={!allowed}
           onClick={() => void toggle()}
-          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 ${on ? "bg-primary" : "bg-muted-foreground/40"}`}
+          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 ${on ? "bg-primary" : "bg-input"}`}
         >
           <span aria-hidden="true" className={`absolute left-0.5 top-0.5 size-5 rounded-full bg-background transition-transform ${on ? "translate-x-5" : ""}`} />
         </button>
@@ -79,9 +79,9 @@ function RequireApproval({ project }: { project: Project }) {
 function RepoSection({ project, formats }: { project: Project; formats: FormatCard[] }) {
   return (
     <section aria-labelledby="repo-title" className="space-y-4">
-      <h2 id="repo-title" className="text-xl font-semibold">Repo</h2>
+      <h2 id="repo-title" className="text-h2">Repo</h2>
       <DefaultFormat project={project} formats={formats} />
-      <div className="rounded-xl border p-4"><RequireApproval project={project} /></div>
+      <div className="rounded-xl border bg-card p-5"><RequireApproval project={project} /></div>
     </section>
   );
 }
@@ -102,47 +102,23 @@ function SettingsBody() {
 
   return (
     <>
-      <AppHeader right={projectId ? <Link href={`/p/${projectId}`} className="text-sm">Back to the repo</Link> : undefined} />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl space-y-8 px-4 py-10">
-        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+      <AppHeader right={projectId ? <Link href={`/p/${projectId}`} className="text-sm whitespace-nowrap">Back to the repo</Link> : undefined} />
+      <main id="main" tabIndex={-1} className="mx-auto max-w-4xl space-y-10 px-4 py-10 md:px-6">
+        <h1 className="text-d2">Settings</h1>
         {error ? <ErrorState error={error} /> : !formats ? <LoadingState /> : (
           <>
             {project && <RepoSection project={project} formats={formats} />}
             {projectId && (
               <section aria-labelledby="agent-title" className="space-y-2">
-                <h2 id="agent-title" className="text-xl font-semibold">Your agent</h2>
+                <h2 id="agent-title" className="text-h2">Your agent</h2>
                 <p className="text-muted-foreground">Let your AI coding agent search and cite these docs.</p>
-                <Link href={`/p/${projectId}/connect`} className="inline-block text-sm font-medium">Connect your agent</Link>
+                <Link href={`/p/${projectId}/connect`} className="link inline-block text-sm font-medium">Connect your agent</Link>
               </section>
             )}
             <section aria-labelledby="formats-title" className="space-y-4">
-              <h2 id="formats-title" className="text-xl font-semibold">Document formats</h2>
-              <p className="text-muted-foreground">Every doc is a Markdown file. These are the shapes Pro-Dox understands. You can change a doc&apos;s format from the doc page.</p>
-              <ul aria-label="Document formats" className="grid gap-3 md:grid-cols-2">
-                {formats.map((f) => (
-                  <li key={f.key}>
-                    <Card className="h-full">
-                      <CardHeader>
-                        <CardTitle><h3>{f.name}</h3></CardTitle>
-                        <CardDescription>{f.what}</CardDescription>
-                      </CardHeader>
-                      <CardContent className="space-y-2 text-sm">
-                        <p><strong>How to read it:</strong> {f.how_to_read}</p>
-                        <p><strong>Advantage:</strong> {f.advantage}</p>
-                        <p><strong>Disadvantage:</strong> {f.disadvantage}</p>
-                        <details>
-                          <summary className="cursor-pointer font-medium">Example</summary>
-                          <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-3 text-xs">{f.example}</pre>
-                        </details>
-                      </CardContent>
-                    </Card>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section aria-labelledby="ai-title" className="space-y-2">
-              <h2 id="ai-title" className="text-xl font-semibold">About AI</h2>
-              <p className="text-muted-foreground">Pro-Dox ships no AI model. Answers come from your agent&apos;s AI over MCP. An optional server model is off unless PRODOX_LLM_PROVIDER is set.</p>
+              <h2 id="formats-title" className="text-h2">Document formats</h2>
+              <p className="max-w-2xl text-muted-foreground">Every doc is a Markdown file. These are the shapes Pro-Dox understands, with the file text beside how it reads.</p>
+              <Formats formats={formats} project={project} />
             </section>
           </>
         )}

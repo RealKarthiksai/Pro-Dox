@@ -5,17 +5,18 @@ const TERMS: [string, string][] = [
   ["Embedding", "A list of numbers that stands for a passage, so similar passages land close together. By default it is built from word forms; an optional embedding model makes it capture ideas."],
   ["Rerank", "A second look at the best few results to put the most useful one first."],
   ["Citation", "A numbered pointer such as [1] to the exact passage an answer came from."],
+  ["Token", "The unit AI tools count text in. Pro-Dox estimates it: 4 characters is about 1 token."],
 ];
 
 export function Glossary() {
   return (
-    <div className="divide-y rounded-lg border">
+    <dl className="divide-y border-t">
       {TERMS.map(([term, text]) => (
-        <details key={term} className="group px-4 py-3">
-          <summary className="cursor-pointer text-sm font-semibold">{term}</summary>
-          <p className="mt-2 text-sm text-muted-foreground">{text}</p>
-        </details>
+        <div key={term} className="px-4 py-3">
+          <dt className="text-sm font-semibold">{term}</dt>
+          <dd className="mt-1 text-sm text-muted-foreground">{text}</dd>
+        </div>
       ))}
-    </div>
+    </dl>
   );
 }

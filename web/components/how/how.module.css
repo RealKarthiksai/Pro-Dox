@@ -1,0 +1,14 @@
+/* A quote is uncovered from left to right, as if read out. */
+.unveil { -webkit-mask: linear-gradient(90deg, #000 50%, transparent 65%) 0 0 / 260% 100% no-repeat; mask: linear-gradient(90deg, #000 50%, transparent 65%) 0 0 / 260% 100% no-repeat; animation: unveil 620ms var(--ease-out) both; }
+@keyframes unveil { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
+
+.rise { animation: rise 360ms var(--ease-out) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* Lines between stages draw themselves once. */
+.line { stroke-dasharray: 1; animation: line 700ms var(--ease-out) both; }
+@keyframes line { from { stroke-dashoffset: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .unveil, .rise, .line { animation: none; }
+}

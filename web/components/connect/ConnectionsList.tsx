@@ -1,8 +1,6 @@
 "use client";
 
-import { AnimatePresence } from "motion/react";
 import { useState } from "react";
-import { AnimatedListItem } from "@/components/ui/animated-list";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AgentConnection, disconnectAgent } from "@/lib/api";
@@ -34,26 +32,21 @@ export function ConnectionsList({ projectId, connections, canManage, onChange }:
 
   return (
     <section aria-labelledby="connections-title" className="space-y-3">
-      <h2 id="connections-title" className="text-lg font-semibold">Connected agents</h2>
+      <h2 id="connections-title" className="text-h2">Connected agents</h2>
       {connections.length === 0 ? (
         <p className="text-sm text-muted-foreground">No agents yet. Create a connection key above.</p>
       ) : (
         <ul className="space-y-2">
-          <AnimatePresence initial={false}>
-            {connections.map((c) => (
-              <li key={c.token_id}>
-                <AnimatedListItem>
-                  <div className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-xl border p-4 text-sm">
-                    <span className="font-semibold">{clientName(c)}</span>
-                    <span className="text-muted-foreground">Created {timeAgo(c.created_at)}</span>
-                    <span className="text-muted-foreground">{c.last_used_at ? `Last used ${timeAgo(c.last_used_at)} (${c.last_tool})` : "Not used yet"}</span>
-                    <span className="text-muted-foreground">{c.expires_at ? `Expires ${timeAgo(new Date(c.expires_at * 1000).toISOString())}` : "Never expires"}</span>
-                    {canManage && <Button type="button" variant="outline" size="sm" className="ml-auto" onClick={() => { setError(null); setTarget(c); }}>Disconnect</Button>}
-                  </div>
-                </AnimatedListItem>
-              </li>
-            ))}
-          </AnimatePresence>
+          {connections.map((c) => (
+            <li key={c.token_id} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border bg-card p-4 text-sm">
+              <span>
+                <span className="font-semibold">{clientName(c)}</span>
+                <span className="text-muted-foreground">: {c.last_used_at ? `last used ${timeAgo(c.last_used_at)} with ${c.last_tool}` : "Not used yet"}</span>
+              </span>
+              <span className="text-muted-foreground">{c.expires_at ? `Expires ${timeAgo(new Date(c.expires_at * 1000).toISOString())}` : "Never expires"}</span>
+              {canManage && <Button type="button" variant="outline" size="sm" className="ml-auto" onClick={() => { setError(null); setTarget(c); }}>Disconnect</Button>}
+            </li>
+          ))}
         </ul>
       )}
       <Dialog open={target !== null} onOpenChange={(open) => !open && setTarget(null)}>

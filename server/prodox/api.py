@@ -19,7 +19,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import accounts, agents, ai, auth, connect, db, docs, formats, github, importer, ingest, scaffold, search
+from . import accounts, agents, ai, auth, connect, db, docs, formats, github, graph, importer, ingest, scaffold, search, workspace
 from .auth import Ctx, TokenRow, get_conn, project_ctx, require, token_row
 from .config import Settings
 from .db import Conn
@@ -494,6 +494,8 @@ def create_app(settings: Settings | None = None, watcher: bool = False) -> FastA
     app.include_router(github.router)
     app.include_router(formats.router)
     app.include_router(connect.router)
+    app.include_router(graph.router)
+    app.include_router(workspace.router)
 
     @app.exception_handler(ProdoxError)
     async def prodox_error(_: Request, exc: ProdoxError) -> JSONResponse:

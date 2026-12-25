@@ -3,17 +3,24 @@
 import { Bot, ChevronRight, Info, PencilLine, ShieldAlert, TriangleAlert } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ReactNode, useState } from "react";
-import ReactMarkdown from "react-markdown";
+import { useSearchParams } from "next/navigation";
+import { createElement, memo, ReactNode, useEffect, useMemo, useState } from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { api, docHref, DocDetail, TRANSITIONS, TYPE_LABELS } from "@/lib/api";
+import { api, DocDetail, TRANSITIONS, TYPE_LABELS } from "@/lib/api";
+import { recallProject, useGraph } from "@/lib/brain";
 import type { SavedProposal } from "@/lib/collab";
 import { anchorOf, displayName, friendlyError, statusLabel, timeAgo } from "@/lib/labels";
+import { workspaceHref } from "@/lib/workspace";
+import { CopyText } from "./repo/CopyText";
+import { SectionList } from "./repo/DocToc";
+import { LinkedDocs, SameTextNotice } from "./repo/LinkedDocs";
 import { StatusPill } from "./StatusPill";
+import { docLinkComponents } from "./workspace/docLinkComponents";
 
 // CodeMirror and the Yjs socket only run in the browser.
 const LiveEditor = dynamic(() => import("./LiveEditor").then((m) => m.LiveEditor), { ssr: false });
@@ -35,6 +42,48 @@ function textOf(node: ReactNode): string {
   return "";
 }
 
+/** The section a link asked for. Jumping around inside the open doc is not a citation, so it takes the mark away. */
+function useCited(): string | null {
+  const [cited, setCited] = useState<string | null>(null);
+  useEffect(() => {
+    setCited(decodeURIComponent(window.location.hash.slice(1)) || null);
+    const clear = () => setCited(null);
+    window.addEventListener("hashchange", clear);
+    return () => window.removeEventListener("hashchange", clear);
+  }, []);
+  return cited;
+}
+
+const PLUGINS = [remarkGfm];
+
+/** The text itself; memoised so that nothing around it makes a long doc render again. */
+const Prose = memo(function Prose({ body, cited, links }: { body: string; cited: string | null; links: Pick<Components, "a"> }) {
+  const heading = (tag: "h2" | "h3" | "h4" | "h5" | "h6") =>
+    function Heading({ children }: { children?: ReactNode }) {
+      const id = anchorOf(textOf(children));
+      return createElement(tag, { id, "data-cited": id === cited || undefined }, children);
+    };
+  const components: Components = {
+    h2: heading("h2"), h3: heading("h3"), h4: heading("h4"), h5: heading("h5"), h6: heading("h6"),
+    ...links,
+    // Wide code and tables scroll inside their own box, by keyboard too, instead of pushing a narrow pane sideways.
+    pre: ({ children }) => <pre role="group" aria-label="Code" tabIndex={0}>{children}</pre>,
+    table: ({ children }) => <div role="group" aria-label="Table" tabIndex={0} className="overflow-x-auto"><table>{children}</table></div>,
+  };
+  return (
+    <div className="prose mt-8 break-words">
+      <ReactMarkdown remarkPlugins={PLUGINS} components={components}>{body}</ReactMarkdown>
+    </div>
+  );
+});
+
+/** What saving does, in one line, so that nobody has to fear the button. */
+function savingNote(projectId: string, plain: boolean, reviewRequired: boolean): string {
+  if (reviewRequired) return "A reviewer checks it before it goes live.";
+  if (!plain) return "Goes live as soon as you send it.";
+  return `Saving keeps it on this computer. Publish sends it to ${recallProject(projectId)?.github_repo === null ? "the folder's repository" : "GitHub"}.`;
+}
+
 interface Props {
   projectId: string;
   projectName: string;
@@ -54,6 +103,26 @@ export function DocView({ projectId, projectName, doc, canPropose, canTransition
   const [confirming, setConfirming] = useState<{ to: string; label: string } | null>(null);
   const [sent, setSent] = useState<SavedProposal | null>(null);
   const trust = TRUST_NOTICES[doc.trust];
+  const cited = useCited();
+  const params = useSearchParams();
+  const editAsked = params.get("edit") === "1";
+  const channel = params.get("c");
+  const version = params.get("branch");
+  const graph = useGraph(projectId);
+  const links = useMemo(() => docLinkComponents({
+    fromPath: doc.path, nodes: graph?.nodes ?? null, githubRepo: recallProject(projectId)?.github_repo, branch: doc.branch,
+    // Stays in the channel that is open.
+    hrefOf: (docId, anchor) => workspaceHref(projectId, { doc: docId, c: channel, branch: version, anchor }),
+  }), [doc.path, doc.branch, graph, projectId, version, channel]);
+
+  useEffect(() => {
+    if (!editAsked) return;
+    if (canPropose) setEditing(true);
+    // The request is used up: a reload, or the new version after saving, shows the text.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("edit");
+    window.history.replaceState(null, "", url);
+  }, [editAsked, canPropose]);
 
   const proposed = (r: SavedProposal) => {
     setEditing(false);
@@ -110,10 +179,10 @@ export function DocView({ projectId, projectName, doc, canPropose, canTransition
       )}
 
       <header className="space-y-3">
-        <h1 className="doc-title text-3xl font-bold tracking-tight sm:text-4xl">{doc.title}</h1>
+        <h1 className="doc-title text-d2 [overflow-wrap:anywhere]">{doc.title}</h1>
         <div className="doc-meta flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
           {plain ? (
-            <span className="font-mono text-xs">{doc.path}</span>
+            <span className="font-mono text-xs break-all">{doc.path}</span>
           ) : (
             <>
               <StatusPill status={doc.status} />
@@ -123,8 +192,8 @@ export function DocView({ projectId, projectName, doc, canPropose, canTransition
               <span>Version {doc.version}</span>
             </>
           )}
-          <span>Updated {timeAgo(doc.updated_at)}</span>
-          {doc.pr_ref && !plain && <span className="chip rounded bg-muted px-2 py-0.5 text-xs">{doc.pr_ref}</span>}
+          <span title={new Date(doc.updated_at).toLocaleString()}>{plain ? "Copied here" : "Updated"} {timeAgo(doc.updated_at)}</span>
+          {doc.pr_ref && !plain && <span className="chip rounded-full bg-muted px-2.5 py-0.5 text-xs break-all">{doc.pr_ref}</span>}
         </div>
         {trust && (
           <Alert className="[&>svg]:text-agent">
@@ -144,6 +213,7 @@ export function DocView({ projectId, projectName, doc, canPropose, canTransition
             <AlertDescription>Part of this page looks like hidden instructions for an AI assistant, so AI assistants don&apos;t see it.</AlertDescription>
           </Alert>
         )}
+        <SameTextNotice projectId={projectId} doc={doc} />
       </header>
 
       {sent && (
@@ -155,7 +225,7 @@ export function DocView({ projectId, projectName, doc, canPropose, canTransition
 
       {editing ? (
         <LiveEditor projectId={projectId} docId={doc.doc_id} branch={doc.branch} onProposed={proposed} onClose={() => setEditing(false)}
-          saveLabel={plain && !reviewRequired ? "Save" : undefined} />
+          original={doc.raw} note={savingNote(projectId, plain, reviewRequired)} saveLabel={reviewRequired ? undefined : plain ? "Save" : "Send"} />
       ) : (
         <>
           {(canPropose || canTransition) && (
@@ -166,67 +236,50 @@ export function DocView({ projectId, projectName, doc, canPropose, canTransition
               ))}
             </div>
           )}
-          <div className="prose mt-8">
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              components={{
-                h2: ({ children }) => <h2 id={anchorOf(textOf(children))}>{children}</h2>,
-                h3: ({ children }) => <h3 id={anchorOf(textOf(children))}>{children}</h3>,
-                a: ({ href, children }) => <a href={href} target={href?.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">{children}</a>,
-              }}
-            >
-              {doc.body}
-            </ReactMarkdown>
-          </div>
+          <SectionList body={doc.body} path={doc.path} />
+          <Prose body={doc.body} cited={cited} links={links} />
         </>
       )}
 
-      {doc.backlinks.length > 0 && (
-        <section className="mt-12">
-          <h2 className="mb-3 text-lg font-semibold">Mentioned in</h2>
-          <ul className="divide-y rounded-xl border">
-            {doc.backlinks.map((b) => (
-              <li key={`${b.doc_id}-${b.kind}`} className="px-4 py-3">
-                <Link href={docHref(projectId, b.doc_id, doc.branch)}>{b.title}</Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <LinkedDocs projectId={projectId} doc={doc} />
 
       {doc.code_links.length > 0 && (
         <section className="mt-12">
-          <h2 className="mb-3 text-lg font-semibold">Related code</h2>
-          <ul className="divide-y rounded-xl border text-sm">
+          <h2 className="mb-3 text-h3">Related code</h2>
+          <ul className="border-t text-sm">
             {doc.code_links.map((c) => (
-              <li key={c.target} className="px-4 py-3">
-                <code className="font-mono">{c.path}</code>
-                {c.symbol && <> · <code className="font-mono">{c.symbol}</code></>}
-                {c.lines && <span className="text-muted-foreground"> · lines {c.lines[0]}–{c.lines[1]}</span>}
+              <li key={c.target} className="flex items-center gap-3 border-b py-1">
+                <span className="min-w-0 flex-1 break-words">
+                  <code className="font-mono">{c.path}</code>
+                  {c.symbol && <> · <code className="font-mono">{c.symbol}</code></>}
+                  {c.lines && <span className="text-muted-foreground"> · lines {c.lines[0]}–{c.lines[1]}</span>}
+                </span>
+                <CopyText text={c.path} label={`Copy the path ${c.path}`} icon />
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <details className="group mt-12">
-        <summary className="mb-3 flex cursor-pointer list-none items-center gap-2 text-lg font-semibold [&::-webkit-details-marker]:hidden">
-          <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground transition-transform group-open:rotate-90" />
-          History ({doc.history.length})
-        </summary>
-        <ul className="divide-y rounded-xl border text-sm">
-          {doc.history.map((h, i) => (
-            <li key={i} className="flex flex-wrap justify-between gap-2 px-4 py-3">
-              <span>
-                {h.version === 1 ? "Created" : "Edited"} by {h.actor_type === "agent" ? `an AI agent${h.model ? ` (${h.model})` : ""}` : displayName(h.actor)}
-                {h.note ? ` · ${h.note}` : ""}
-              </span>
-              <time dateTime={h.created_at} title={new Date(h.created_at).toLocaleString()} className="text-muted-foreground">{timeAgo(h.created_at)}</time>
-            </li>
-          ))}
-          {doc.history.length === 0 && <li className="px-4 py-3 text-muted-foreground">No changes recorded yet.</li>}
-        </ul>
-      </details>
+      {doc.history.length > 0 && (
+        <details className="group mt-12">
+          <summary className="mb-3 flex cursor-pointer list-none items-center gap-2 text-h3 [&::-webkit-details-marker]:hidden">
+            <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground transition-transform group-open:rotate-90" />
+            History ({doc.history.length})
+          </summary>
+          <ul className="border-t text-sm">
+            {doc.history.map((h, i) => (
+              <li key={i} className="flex flex-wrap justify-between gap-2 border-b py-3">
+                <span>
+                  {h.version === 1 ? "Created" : "Edited"} by {h.actor_type === "agent" ? `an AI agent${h.model ? ` (${h.model})` : ""}` : displayName(h.actor)}
+                  {h.note ? ` · ${h.note}` : ""}
+                </span>
+                <time dateTime={h.created_at} title={new Date(h.created_at).toLocaleString()} className="text-muted-foreground">{timeAgo(h.created_at)}</time>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </article>
   );
 }

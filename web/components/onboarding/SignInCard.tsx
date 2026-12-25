@@ -1,37 +1,16 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { CopyButton } from "@/components/onboarding/CopyButton";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ShineBorder } from "@/components/ui/shine-border";
 import { gitHubLogin, gitHubPoll, setToken } from "@/lib/api";
 import { friendlyError, GITHUB_LABELS, PAT_STEPS } from "@/lib/labels";
 
 type Device = { device_id: string; user_code: string; verification_uri: string; interval: number };
 
-const SHINE = ["var(--brand-1)", "var(--brand-2)", "var(--brand-3)"];
-
-function WaitingDots() {
-  const reduce = useReducedMotion();
-  return (
-    <span aria-hidden="true" className="ml-1 inline-flex gap-0.5">
-      {[0, 1, 2].map((i) => (
-        <motion.span
-          key={i}
-          className="size-1 rounded-full bg-current"
-          animate={reduce ? undefined : { opacity: [0.2, 1, 0.2] }}
-          transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2 }}
-        />
-      ))}
-    </span>
-  );
-}
-
-/** The one big "Sign in with GitHub" card: one click, then a device code or a token form if GitHub can't do one-click. */
+/** One big "Sign in with GitHub" button. If GitHub cannot sign in with one click it turns into a device code or a token form. */
 export function SignInCard({ onDone, onError }: { onDone: () => void; onError: (message: string | null) => void }) {
   const [busy, setBusy] = useState(false);
   const [device, setDevice] = useState<Device | null>(null);
@@ -75,45 +54,39 @@ export function SignInCard({ onDone, onError }: { onDone: () => void; onError: (
     setBusy(false);
   };
 
+  if (!device && !needPat) {
+    return (
+      <Button variant="glow" size="lg" className="h-14 w-full text-base sm:w-auto sm:min-w-72" disabled={busy} onClick={() => void start()}>
+        {busy ? "Connecting to GitHub" : GITHUB_LABELS.signIn}
+      </Button>
+    );
+  }
+
   return (
-    <div className="relative rounded-xl">
-      <ShineBorder shineColor={SHINE} borderWidth={2} />
-      <Card className="bg-card">
-        <CardHeader>
-          <CardTitle><h2>Your GitHub repos, ready to read and edit</h2></CardTitle>
-          <CardDescription>Pro-Dox copies a repo to this computer. Your changes stay here until you click Publish.</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          {!device && !needPat && (
-            <Button size="lg" className="h-14 text-base" disabled={busy} onClick={() => void start()}>
-              {busy ? "Connecting to GitHub" : GITHUB_LABELS.signIn}
-            </Button>
-          )}
-          {device && (
-            <div className="grid justify-items-center gap-3 text-center" role="status">
-              <p>Type this code on GitHub:</p>
-              <p className="font-mono text-4xl font-bold tracking-widest">{device.user_code}</p>
-              <div className="flex flex-wrap justify-center gap-2">
-                <CopyButton text={device.user_code} label="Copy code" />
-                <a className="inline-flex h-8 items-center rounded-lg border px-3 text-sm font-medium underline-offset-4 hover:underline" href={device.verification_uri} target="_blank" rel="noopener noreferrer">Open GitHub</a>
-              </div>
-              <p className="flex items-center text-sm text-muted-foreground">Waiting for you to approve on GitHub<WaitingDots /></p>
-            </div>
-          )}
-          {needPat && (
-            <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); if (pat.trim()) void start(pat.trim()); }}>
-              <p className="text-sm">One more step: make a GitHub token so Pro-Dox can see your repos.</p>
-              <ol className="list-decimal space-y-1 pl-5 text-sm">
-                {PAT_STEPS.map((step) => <li key={step}>{step}</li>)}
-              </ol>
-              <a className="text-sm font-medium underline" href={needPat} target="_blank" rel="noopener noreferrer">Open the GitHub token page</a>
-              <Label htmlFor="github-token">GitHub token</Label>
-              <Input id="github-token" type="password" autoComplete="off" value={pat} onChange={(e) => setPat(e.target.value)} />
-              <Button type="submit" disabled={busy || !pat.trim()}>{busy ? "Checking" : "Connect GitHub"}</Button>
-            </form>
-          )}
-        </CardContent>
-      </Card>
+    <div className="panel grid w-full max-w-md gap-4 p-5">
+      {device && (
+        <div className="grid justify-items-center gap-3 text-center" role="status">
+          <p>Type this code on GitHub:</p>
+          <p className="font-mono text-4xl font-bold tracking-widest">{device.user_code}</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <CopyButton text={device.user_code} label="Copy code" />
+            <a className="inline-flex h-11 items-center rounded-full border border-input px-5 text-sm font-medium underline-offset-4 hover:underline" href={device.verification_uri} target="_blank" rel="noopener noreferrer">Open GitHub</a>
+          </div>
+          <p className="text-sm text-muted-foreground">Waiting for you to approve on GitHub...</p>
+        </div>
+      )}
+      {needPat && (
+        <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); if (pat.trim()) void start(pat.trim()); }}>
+          <p className="text-sm">One more step: make a GitHub token so Pro-Dox can see your repos.</p>
+          <ol className="list-decimal space-y-1 pl-5 text-sm">
+            {PAT_STEPS.map((step) => <li key={step}>{step}</li>)}
+          </ol>
+          <a className="text-sm font-medium underline" href={needPat} target="_blank" rel="noopener noreferrer">Open the GitHub token page</a>
+          <Label htmlFor="github-token">GitHub token</Label>
+          <Input id="github-token" type="password" autoComplete="off" value={pat} onChange={(e) => setPat(e.target.value)} />
+          <Button type="submit" disabled={busy || !pat.trim()}>{busy ? "Checking" : "Connect GitHub"}</Button>
+        </form>
+      )}
     </div>
   );
 }

@@ -181,7 +181,8 @@ def visible_projects(conn: Conn, tok: TokenRow) -> list[dict[str, Any]]:
             continue
         if can(ctx, "read"):
             out.append({"id": p["id"], "org_id": p["org_id"], "name": p["name"], "profile": p["profile"],
-                        "default_branch": p["default_branch"], "role": ctx.role})
+                        "default_branch": p["default_branch"], "role": ctx.role,
+                        "github_repo": p["github_repo"], "doc_scope": p["doc_scope"], "can": {"propose": can(ctx, "propose")}})
     return out
 
 

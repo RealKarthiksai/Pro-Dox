@@ -1,22 +1,23 @@
 "use client";
 
-import { ChevronsUpDown, Menu, Search } from "lucide-react";
-import { motion } from "motion/react";
+import { Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ReactNode, useCallback, useEffect, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState, ViewTransition } from "react";
 import { AccountMenu } from "@/components/AccountMenu";
 import { AppHeader } from "@/components/AppHeader";
 import { ErrorState, LoadingState } from "@/components/States";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { api, ApiError, DocSummary, getToken, Me, Project } from "@/lib/api";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { api, ApiError, type DocSummary, getToken, type Me, type Project, type ReviewItem } from "@/lib/api";
+import { hueOf, recallProject, rememberProjects } from "@/lib/brain";
+import { useIslandScope } from "@/lib/island";
 import { cn } from "@/lib/utils";
-import { SearchPalette } from "./SearchPalette";
-import { Sidebar } from "./Sidebar";
+import { type Activity, type Channel, channelsOf, sameDocs, shortName, workspaceHref } from "@/lib/workspace";
+import { Rail } from "./workspace/Rail";
+import { RailSkeleton } from "./workspace/RailSkeleton";
+import { useActivity } from "./workspace/useActivity";
+import "@/app/workspace.css";
 
 export interface ShellData {
   project: Project;
@@ -24,6 +25,15 @@ export interface ShellData {
   branch: string;
   currentDoc: string | null;
   me: Me;
+  /** Never empty once the project has loaded; "Start here" comes first. */
+  channels: Channel[];
+  /** What waits for a person on this version. */
+  queue: ReviewItem[];
+  activity: Activity;
+  /** False until docs and activity have answered once: show skeletons, not "no docs". */
+  ready: boolean;
+  /** Reads the docs again and returns them. */
+  relist(): Promise<DocSummary[]>;
 }
 
 interface Props {
@@ -31,23 +41,27 @@ interface Props {
   children: (data: ShellData) => ReactNode;
 }
 
+const NO_DOCS: DocSummary[] = [];
+const NO_QUEUE: ReviewItem[] = [];
+
 export function ProjectShell({ projectId, children }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const [me, setMe] = useState<Me | null>(null);
-  const [project, setProject] = useState<Project | null>(null);
-  const [branches, setBranches] = useState<string[]>([]);
-  const [docs, setDocs] = useState<DocSummary[]>([]);
-  const [reviewCount, setReviewCount] = useState(0);
+  const [fetched, setProject] = useState<Project | null>(null);
+  const [listed, setListed] = useState<{ key: string; docs: DocSummary[] } | null>(null);
+  const [queue, setQueue] = useState<ReviewItem[] | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [navOpen, setNavOpen] = useState(false);
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const [paletteMode, setPaletteMode] = useState<"find" | "ask">("find");
   const [attempt, setAttempt] = useState(0);
 
+  // Going from one project to another keeps this component, so the last project must not pass for the new one.
+  const project = fetched?.id === projectId ? fetched : null;
   const branch = params.get("branch") ?? project?.default_branch ?? "main";
   const currentDoc = params.get("doc");
+  const listKey = `${projectId}:${branch}`;
+  const wanted = useRef(listKey);
   // Re-list docs when leaving the new-doc form or opening another doc, so saved docs show up at once.
   const view = `${currentDoc ?? ""}:${params.get("new") ?? ""}`;
 
@@ -57,15 +71,15 @@ export function ProjectShell({ projectId, children }: Props) {
       return;
     }
     setError(null);
+    setQueue(null);
     Promise.all([
       api<Me>("/api/me"),
       api<Project>(`/api/projects/${projectId}`),
-      api<{ branch: string }[]>(`/api/projects/${projectId}/branches`),
     ])
-      .then(([m, p, b]) => {
+      .then(([m, p]) => {
+        rememberProjects(m.projects);
         setMe(m);
         setProject(p);
-        setBranches(b.map((x) => x.branch));
       })
       .catch((e) => {
         if (e instanceof ApiError && e.status === 401) router.replace("/");
@@ -73,149 +87,89 @@ export function ProjectShell({ projectId, children }: Props) {
       });
   }, [projectId, router, attempt]);
 
+  useEffect(() => { wanted.current = listKey; }, [listKey]);
+
+  const relist = useCallback(async () => {
+    const key = `${projectId}:${branch}`;
+    const fresh = await api<DocSummary[]>(`/api/projects/${projectId}/docs?branch=${encodeURIComponent(branch)}`);
+    // A slow answer for a version or project no longer on screen is dropped.
+    if (wanted.current === key) setListed((before) => (before?.key === key && sameDocs(before.docs, fresh) ? before : { key, docs: fresh }));
+    return fresh;
+  }, [projectId, branch]);
+
+  const loadedId = project?.id;
   useEffect(() => {
-    if (!project) return;
-    const q = `branch=${encodeURIComponent(branch)}`;
-    api<DocSummary[]>(`/api/projects/${projectId}/docs?${q}`).then(setDocs).catch(setError);
-    api<unknown[]>(`/api/projects/${projectId}/review-queue?${q}`)
-      .then((r) => setReviewCount(r.length))
-      .catch(() => setReviewCount(0));
-  }, [project, projectId, branch, view]);
+    if (!loadedId) return;
+    let live = true;
+    relist().catch((e) => { if (live) setError(e); });
+    api<ReviewItem[]>(`/api/projects/${loadedId}/review-queue?branch=${encodeURIComponent(branch)}`)
+      .then((r) => { if (live) setQueue(r); })
+      .catch(() => { if (live) setQueue([]); });
+    return () => { live = false; };
+  }, [loadedId, branch, view, relist]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setPaletteMode("find");
-        setPaletteOpen(true);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  const openPalette = useCallback((mode: "find" | "ask") => {
-    setPaletteMode(mode);
-    setPaletteOpen(true);
-  }, []);
-
-  const onBranch = useCallback((b: string) => router.push(`${pathname}?branch=${encodeURIComponent(b)}`), [router, pathname]);
-
-  if (error || !project || !me) {
-    return (
-      <main id="main" className="mx-auto max-w-2xl px-5 py-16">
-        {error ? (
-          <div className="space-y-4">
-            <ErrorState error={error} onRetry={() => setAttempt((n) => n + 1)} title="This project didn't open" />
-            <Link href="/home">Back to home</Link>
-          </div>
-        ) : (
-          <LoadingState />
-        )}
-      </main>
-    );
-  }
-
-  // Plain-Markdown repos (GitHub or a folder) get a top bar only; the doc cards replace the sidebar.
-  const plain = project.doc_scope === "all";
-  const sidebar = plain ? null : (
-    <Sidebar
-      project={project}
-      docs={docs}
-      currentDoc={currentDoc}
-      branch={branch}
-      branches={branches}
-      onBranch={onBranch}
-      onNavigate={() => setNavOpen(false)}
-      reviewCount={reviewCount}
-    />
+  const activity = useActivity(loadedId ?? null, view);
+  const docs = listed?.key === listKey ? listed.docs : NO_DOCS;
+  const channels = useMemo(
+    () => (project ? channelsOf(project, docs, { connections: activity.connections.length, tasks: activity.tasks.length, events: activity.events.length }) : []),
+    [project, docs, activity],
   );
+  const ready = listed?.key === listKey && !activity.loading && queue !== null;
+
+  useIslandScope(project && me ? { project, branch, me } : null);
 
   const base = `/p/${projectId}`;
-  const branchQ = params.get("branch") ? `?branch=${encodeURIComponent(params.get("branch")!)}` : "";
-  const tabs: { label: string; href?: string; active: boolean }[] = [
-    { label: "Docs", href: `${base}${branchQ}`, active: pathname === base },
-    { label: "Ask", active: false },
-    { label: "Connect agent", href: `${base}/connect`, active: pathname.startsWith(`${base}/connect`) },
-    ...(!plain || reviewCount > 0 ? [{ label: "Review", href: `${base}/review${branchQ}`, active: pathname.startsWith(`${base}/review`) }] : []),
-  ];
+  // The reader's panes scroll on their own; the other pages scroll as a whole.
+  const panes = pathname === base && params.get("new") !== "1";
+  // Coming from the home page, the name and colour are known already, so the tile can grow into the rail.
+  const known = project ?? recallProject(projectId);
+  const data: ShellData | null = !error && project && me
+    ? { project, me, docs, branch, currentDoc, channels, queue: queue ?? NO_QUEUE, activity, ready, relist } : null;
+  const rail = (onNavigate?: () => void) => (data
+    ? <Rail key={projectId} data={data} branches={activity.branches.map((b) => b.branch)} onBranch={(b) => router.push(workspaceHref(projectId, { branch: b }))} onNavigate={onNavigate} />
+    : <RailSkeleton name={known && shortName(known)} />);
+  const colour = known ? { background: `var(--lobe-${hueOf(projectId)})` } : undefined;
 
   return (
-    <div className="min-h-dvh">
+    <div className="flex h-dvh flex-col overflow-hidden">
       <AppHeader
         left={
-          plain ? null : (
-            <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" onClick={() => setNavOpen(true)}>
-              <Menu aria-hidden="true" />
-            </Button>
-          )
+          <Button variant="ghost" size="icon" className="min-[1240px]:hidden" aria-label="Open menu" disabled={!data} onClick={() => setNavOpen(true)}>
+            <Menu aria-hidden="true" />
+          </Button>
         }
-        right={
-          <>
-            <Button variant="outline" className="gap-2 text-muted-foreground sm:w-64 sm:justify-start" onClick={() => openPalette("find")}>
-              <Search aria-hidden="true" />
-              <span className="sr-only sm:not-sr-only">Search</span>
-              <kbd aria-hidden="true" className="ml-auto hidden rounded bg-muted px-1.5 font-mono text-xs sm:inline">Ctrl K</kbd>
-            </Button>
-            <AccountMenu actor={me.actor} name={me.name} isPerson={me.actor_type === "human"} />
-          </>
-        }
-        below={
-          <nav aria-label="Project" className="flex h-10 items-center gap-1 overflow-x-auto px-3 md:px-4">
-            {tabs.map((t) => {
-              const cls = cn("relative shrink-0 rounded-md px-3 py-1.5 text-sm font-medium", t.active ? "text-foreground" : "text-muted-foreground hover:text-foreground");
-              const inner = (
-                <>
-                  {t.active && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-md bg-accent" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
-                  <span className="relative">{t.label}</span>
-                </>
-              );
-              return t.href ? (
-                <Link key={t.label} href={t.href} aria-current={t.active ? "page" : undefined} className={cls}>{inner}</Link>
-              ) : (
-                <button key={t.label} type="button" className={cls} onClick={() => openPalette("ask")}>{inner}</button>
-              );
-            })}
-          </nav>
-        }
-      >
-        <div className="flex min-w-0 items-center gap-1">
-          <span aria-hidden="true" className="hidden text-muted-foreground sm:inline">Repos /</span>
-          <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="ghost" className="max-w-[45vw] font-semibold" aria-label={`Project: ${project.name}. Switch project`} />}>
-              <span className="truncate">{project.name}</span>
-              <ChevronsUpDown aria-hidden="true" className="text-muted-foreground" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="min-w-56">
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Switch project</DropdownMenuLabel>
-                {me.projects.map((p) => (
-                  <DropdownMenuItem key={p.id} onClick={() => router.push(`/p/${p.id}`)}>{p.name}</DropdownMenuItem>
-                ))}
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </AppHeader>
-      <div className="flex">
-        {sidebar && (
-          <>
-            <aside className="sticky top-24 hidden h-[calc(100dvh-6rem)] w-64 shrink-0 overflow-y-auto border-r bg-muted/30 md:block">{sidebar}</aside>
-            <Sheet open={navOpen} onOpenChange={setNavOpen}>
-              <SheetContent side="left" className="w-72 overflow-y-auto p-0">
-                <SheetHeader>
-                  <SheetTitle>{project.name}</SheetTitle>
-                </SheetHeader>
-                {sidebar}
-              </SheetContent>
-            </Sheet>
-          </>
-        )}
-        <main id="main" tabIndex={-1} className="min-w-0 flex-1">
-          {children({ project, docs, branch, currentDoc, me })}
+        right={me && <AccountMenu actor={me.actor} name={me.name} isPerson={me.actor_type === "human"} />}
+        below={<></> /* Full width, like the frame under it. */}
+      />
+      {/* No morph name here: there is one element per name, and that is the rail. Its room is kept while the name is unknown. */}
+      <div className={cn("flex h-12 shrink-0 items-center px-4 min-[1240px]:hidden", known ? "rail" : "bg-card")} style={colour}>
+        {known && <p className="overflow-hidden font-display text-lg font-bold text-ellipsis whitespace-nowrap">{shortName(known)}</p>}
+      </div>
+      <div className={cn("grid min-h-0 flex-1 grid-cols-1 min-[1240px]:grid-cols-[264px_minmax(0,1fr)] min-[1240px]:gap-2", panes && "workspace")}>
+        <ViewTransition name={`repo-${projectId}`} share="morph" default="none">
+          <div className={cn("hidden min-h-0 overflow-hidden rounded-tr-xl min-[1240px]:block", known ? "rail" : "bg-card")} style={colour}>{rail()}</div>
+        </ViewTransition>
+        <main id="main" tabIndex={-1} className="min-h-0 min-w-0 overflow-y-auto">
+          {data ? children(data) : (
+            <div className="mx-auto max-w-[1240px] px-4 py-8 md:px-6">
+              {error ? (
+                <div className="space-y-4">
+                  <ErrorState error={error} onRetry={() => setAttempt((n) => n + 1)} title="This project didn't open" />
+                  <Link href="/home">Back to home</Link>
+                </div>
+              ) : <LoadingState />}
+            </div>
+          )}
         </main>
       </div>
-      <SearchPalette projectId={projectId} project={project} branch={branch} open={paletteOpen} onOpenChange={setPaletteOpen} mode={paletteMode} />
+      {data && (
+        <Sheet open={navOpen} onOpenChange={setNavOpen}>
+          <SheetContent side="left" className="rail w-72 gap-0 p-0 text-base" style={colour}>
+            <SheetTitle className="sr-only">{data.project.name}</SheetTitle>
+            {rail(() => setNavOpen(false))}
+          </SheetContent>
+        </Sheet>
+      )}
     </div>
   );
 }

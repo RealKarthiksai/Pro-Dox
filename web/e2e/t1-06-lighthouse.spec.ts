@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 import { state } from "./helpers";
 
 // T1-06: Lighthouse desktop performance >= 95 and accessibility 100 on the production build.
-const CDP_PORT = "9339";
+const CDP_PORT = process.env.E2E_CDP_PORT ?? "9339";
 // Async on purpose: Playwright must keep servicing the browser while Lighthouse drives it.
 const run = promisify(execFile);
 

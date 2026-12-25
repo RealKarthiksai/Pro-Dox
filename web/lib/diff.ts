@@ -27,3 +27,27 @@ export function lineDiff(before: string, after: string): DiffRow[] {
   }
   return rows;
 }
+
+/** A run of rows; a long unchanged run starts folded. */
+export interface DiffBlock { rows: DiffRow[]; fold: boolean }
+
+/** Unchanged runs up to this many lines stay in view: folding them would not save room. */
+const SHORT_RUN = 3;
+
+/** Groups rows into unchanged and changed runs; in a changed run the removed lines come first. */
+export function foldRows(rows: DiffRow[]): DiffBlock[] {
+  const runs: DiffRow[][] = [];
+  for (const row of rows) {
+    const run = runs[runs.length - 1];
+    if (run && (run[0].kind === "same") === (row.kind === "same")) run.push(row);
+    else runs.push([row]);
+  }
+  return runs.map((run) => (run[0].kind === "same"
+    ? { rows: run, fold: run.length > SHORT_RUN }
+    : { rows: [...run.filter((r) => r.kind === "removed"), ...run.filter((r) => r.kind === "added")], fold: false }));
+}
+
+export function countChanges(rows: DiffRow[]): { added: number; removed: number } {
+  const count = (kind: DiffRow["kind"]) => rows.filter((r) => r.kind === kind).length;
+  return { added: count("added"), removed: count("removed") };
+}

@@ -1,8 +1,8 @@
 "use client";
 
-import { CheckCircle2, Loader2 } from "lucide-react";
-import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { CopyButton } from "@/components/onboarding/CopyButton";
+import { PROMPT } from "@/components/onboarding/GetStarted";
 import { AgentConnection, AgentConnections, listAgentConnections } from "@/lib/api";
 
 const POLL_MS = 3000;
@@ -63,19 +63,23 @@ export function LiveStatus({ projectId, tokenId, onData }: { projectId: string; 
 
   if (phase.kind === "used") {
     return (
-      <motion.p role="status" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 400, damping: 20 }}
-        className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 font-medium">
-        <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15, delay: 0.1 }} className="inline-flex">
-          <CheckCircle2 aria-hidden="true" className="size-5 text-emerald-600" />
-        </motion.span>
-        Connected: your agent just used {phase.connection.last_tool}
-      </motion.p>
+      <div className="space-y-4">
+        <p role="status" className="flex items-center gap-3 rounded-xl border bg-card p-4 font-medium">
+          <span aria-hidden="true" className="size-3 shrink-0 rounded-full bg-lit ring-2 ring-foreground" />
+          Connected: your agent just used {phase.connection.last_tool}
+        </p>
+        <div className="space-y-2 rounded-xl border bg-card p-4">
+          <h3 className="text-h3">Ask it this first</h3>
+          <code className="block rounded-md bg-muted px-3 py-2 text-sm">{PROMPT}</code>
+          <CopyButton text={PROMPT} label="Copy prompt" />
+        </div>
+      </div>
     );
   }
-  if (phase.kind === "stopped") return <p role="status" className="rounded-xl border p-4 text-muted-foreground">{phase.text}</p>;
+  if (phase.kind === "stopped") return <p role="status" className="rounded-xl border bg-card p-4 text-muted-foreground">{phase.text}</p>;
   return (
-    <p role="status" className="flex items-center gap-2 rounded-xl border p-4 text-muted-foreground">
-      <Loader2 aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
+    <p role="status" className="flex items-center gap-3 rounded-xl border bg-card p-4 text-muted-foreground">
+      <span aria-hidden="true" className="size-3 shrink-0 rounded-full border-2 border-input" />
       Waiting for your agent...
     </p>
   );

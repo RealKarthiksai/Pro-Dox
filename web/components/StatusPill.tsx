@@ -20,7 +20,7 @@ export function StatusPill({ status, explain = true }: { status: string; explain
     <span
       data-status={status}
       className={cn(
-        "pill inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap",
+        "pill inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-semibold whitespace-nowrap",
         "before:size-1.5 before:rounded-full before:bg-current before:content-['']",
         TONES[info?.tone ?? "neutral"],
       )}
